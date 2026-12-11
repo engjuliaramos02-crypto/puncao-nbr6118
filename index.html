@@ -1611,7 +1611,7 @@ th.grp-res   { background: #14532d; }
       </div>
 
       <div class="ribbon-group">
-        <label class="prestress-toggle" title="Ativar consideração de protensão na laje (σcp em τRd1/τRd3 e componente vertical Vp → τPd)">
+        <label class="prestress-toggle" title="Ativar consideração de protensão na laje (compressão média σcp = (σcp,x + σcp,y)/2 → +0,10·σcp em τRd1 e τRd3)">
           <input type="checkbox" id="cfgPrestress" />
           <span>Protensão</span>
         </label>
@@ -1619,7 +1619,7 @@ th.grp-res   { background: #14532d; }
       </div>
     </section>
 
-    <!-- Tópico Dedicado: Protensão na Laje (ABNT NBR 6118:2023 + Emenda 1:2026) -->
+    <!-- Tópico Dedicado: Protensão na Laje (ABNT NBR 6118:2023) -->
     <section class="prestress-bar" id="prestressBar" aria-label="Parâmetros de protensão na laje">
       <div class="prestress-tag">PROTENSÃO · NBR 6118:2023</div>
       <label class="param-field" title="Tensão média de compressão na direção X após perdas totais (P∞ / Ac)">σcp,x (MPa)
@@ -1629,22 +1629,6 @@ th.grp-res   { background: #14532d; }
         <input type="number" id="cfgSigmaCpY" value="1.5" min="0" max="10" step="0.1" />
       </label>
       <span class="prestress-calc-pill" id="prestressSigmaPill">σcp = 1,50 MPa (+0,15 MPa em τRd1/τRd3)</span>
-      <label class="param-field" title="Coeficiente ponderador favorável da protensão (NBR 6118: γp = 0,90)">γp
-        <input type="number" id="cfgGammaP" value="0.90" min="0.5" max="1.1" step="0.05" style="width:48px" />
-      </label>
-      <label class="param-field" title="Força útil por cordoalha após perdas totais (ex.: 110 kN para CP-190 Ø12,7 mm)">P∞/cabo (kN)
-        <input type="number" id="cfgPInfCable" value="110" min="0" max="400" step="5" style="width:58px" />
-      </label>
-      <label class="param-field" title="Ângulo médio de inclinação dos cabos na travessia do contorno C'">α (°)
-        <input type="number" id="cfgAlphaCable" value="5.0" min="0" max="30" step="0.5" style="width:48px" />
-      </label>
-      <label class="param-field" title="Número padrão de cordoalhas inclinadas cruzando C' por pilar (ou edite Vp,d direto na planilha)">Cabos padrão
-        <input type="number" id="cfgDefCables" value="4" min="0" max="40" step="1" style="width:46px" />
-      </label>
-      <label class="param-field" style="cursor:pointer" title="Descontar componente vertical Vp também no contorno externo C''">
-        <input type="checkbox" id="cfgVpCpp" style="width:auto;height:auto" />
-        <span>Vp em C''</span>
-      </label>
     </section>
 
     <!-- Corpo Principal: Sidebar A-Z recolhível + Planilha no TOPO + Planta/Inspetor EMBAIXO -->
@@ -1751,7 +1735,7 @@ th.grp-res   { background: #14532d; }
           <strong>Referências Normativas Aplicadas (ABNT NBR 6118:2023 + Emenda 1:2026 — Seção 19.5):</strong><br/>
           • <strong>Itens 19.5.1 / 19.5.2.1:</strong> Definição das superfícies críticas C (face do pilar) e C' (afastada a 2d), com altura útil média d e descontos por aberturas próximas (a ≤ 6d, item 19.5.2.5).<br/>
           • <strong>Itens 19.5.2.2 a 19.5.2.4 (Tabela 19.2):</strong> Módulos plásticos Wp1/Wp2 por integração numérica do perímetro ativo e distribuição assimétrica de momentos (K·MSd/(Wp·d)) para pilares internos, de borda e de canto.<br/>
-          • <strong>Item 19.5.2.6 (Protensão):</strong> Dedução da componente vertical favorável dos cabos inclinados (Vp,d = γp·ΣP∞·sen α → τPd = Vp,d/(u·d)) e acréscimo de resistência pela compressão média efetiva (+0,10·σcp em τRd1 e τRd3).<br/>
+          • <strong>Itens 19.5.3.2 / 19.5.3.3 (Protensão):</strong> Consideração da tensão média de compressão efetiva σcp = (σcp,x + σcp,y)/2 com acréscimo de +0,10·σcp em τRd1 e τRd3.<br/>
           • <strong>Item 19.5.3.1 (Contorno C):</strong> Verificação da biela comprimida: τSd,C ≤ τRd2 = 0,27·(1 − fck/250)·fcd.<br/>
           • <strong>Item 19.5.3.2 (Contorno C' sem armadura):</strong> τSd,ef ≤ τRd1 = 0,13·ξ·(100·ρ·fck)^(1/3) + 0,10·σcp, com ξ = min(2,0; 1 + √(20/d)) e ρ = √(ρx·ρy) ≤ 0,02 (armadura negativa múltipla de 10 cm).<br/>
           • <strong>Itens 19.5.3.3 a 19.5.4 (Estribos CA-50 Radial, Capitéis e Colapso Progressivo):</strong> Estribos CA-50 (Ø8, 10, 12,5 mm) com fywd da NBR 6118:2023 (250 a 435 MPa), armadura mínima obrigatória de 50%, s0 ≤ 0,5d, sr ≤ 0,75d, contorno externo C'' a 2d da última camada e armadura inferior contínua As,ccp ≥ FSd/fyd.
@@ -2242,20 +2226,13 @@ function calculateColumnPunching(col, globalCfg = {}) {
   const cobr = Math.max(Number(globalCfg.cobr ?? col.cobr ?? 2.5), 1.0);
   const fck = Math.max(Number(globalCfg.fck ?? col.fck ?? 35), 20);
 
-  // Protensão (ABNT NBR 6118:2023 itens 19.5.2.6, 19.5.3.2 e 19.5.3.3)
+  // Protensão na Laje (ABNT NBR 6118:2023 itens 19.5.3.2 e 19.5.3.3 — compressão média σcp)
   const prestressActive = Boolean(globalCfg.prestressActive);
   const sigmaCpX = prestressActive ? Math.max(0, Number(globalCfg.sigmaCpX ?? 1.5)) : 0;
   const sigmaCpY = prestressActive ? Math.max(0, Number(globalCfg.sigmaCpY ?? 1.5)) : 0;
   const sigmaCp = prestressActive ? (sigmaCpX + sigmaCpY) / 2.0 : (Number(col.sigmaCp ?? 0) || 0);
-  const gammaP = Number(globalCfg.gammaP ?? 0.90);
-  const pInfCable = Math.max(0, Number(globalCfg.pInfCable ?? 110)); // kN por cordoalha CP-190 Ø12,7
-  const alphaCableDeg = Math.max(0, Math.min(45, Number(globalCfg.alphaCableDeg ?? 5.0)));
-  const nCables = prestressActive ? Math.max(0, Number(col.nCables ?? globalCfg.defaultCables ?? 0)) : 0;
-  const VpManual = prestressActive && col.VpOverride > 0 ? Number(col.VpOverride) : 0;
-  const Vp_kN = prestressActive
-    ? (VpManual > 0 ? VpManual : gammaP * nCables * pInfCable * Math.sin((alphaCableDeg * Math.PI) / 180))
-    : 0;
-  const applyVpAtCpp = Boolean(globalCfg.applyVpAtCpp);
+  const nCables = 0;
+  const Vp_kN = 0;
 
   // Armadura negativa: estritamente espaçamento múltiplo de 10 cm (10, 20, 30 cm)
   const phiNegX = Number(col.phiNegX ?? globalCfg.phiNegX ?? 10.0);
@@ -2333,10 +2310,8 @@ function calculateColumnPunching(col, globalCfg = {}) {
     const contourCp = buildCriticalContour(zoneBx, zoneBy, R_cp, position, freeEdge, wedges, deltaU);
     const { Kx, Ky } = calcKFactors(zoneBx, zoneBy, position, freeEdge);
     const resCp = calcTauSdOnContour(contourCp, FSd, MSdx, MSdy, Kx, Ky, zoneD, position, true, true);
-    const tauPdZone = prestressActive
-      ? (Vp_kN / (Math.max(contourCp.u, 1e-6) * zoneD)) * 10.0
-      : (Number(col.tauPd ?? 0) || 0);
-    const tauSdEf = Math.max(0, resCp.tauSd - tauPdZone);
+    const tauPdZone = 0;
+    const tauSdEf = resCp.tauSd;
 
     return {
       zoneBx, zoneBy, zoneH, zoneD,
@@ -2477,10 +2452,8 @@ function calculateColumnPunching(col, globalCfg = {}) {
       const rCpp = rUlt + se;
       const cCpp = buildCriticalContour(effBx, effBy, rCpp, position, freeEdge, openingWedges, manualDeltaU);
       const resK = calcTauSdOnContour(cCpp, FSd, MSdx, MSdy, Kx, Ky, effD, position, true, true);
-      const tauPdK = (prestressActive && applyVpAtCpp)
-        ? (Vp_kN / (Math.max(cCpp.u, 1e-6) * effD)) * 10.0
-        : 0;
-      const tauCppEf = Math.max(0, resK.tauSd - tauPdK);
+      const tauPdK = 0;
+      const tauCppEf = resK.tauSd;
 
       nCamadas = k;
       distCpp = rCpp;
@@ -2651,10 +2624,12 @@ function aciToHex(aci, fallback = '#94a3b8') {
 
 /**
  * Remove códigos de formatação MTEXT/TEXT do AutoCAD (ex.: {\fArial|b0;P15} -> P15)
+ * e decodifica escapes Unicode \U+XXXX
  */
 function cleanCadText(raw) {
   if (!raw) return '';
   let s = String(raw);
+  s = s.replace(/\\U\+([0-9A-Fa-f]{4})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
   s = s.replace(/\\P/g, '\n');
   s = s.replace(/\\~/g, ' ');
   s = s.replace(/%%[cC]/g, 'Ø');
@@ -2756,19 +2731,56 @@ function parseDxfText(dxfText) {
       return { ent, nextIdx: idx };
     }
 
+    if (type === 'SOLID' || type === '3DFACE') {
+      ent.type = 'LWPOLYLINE';
+      ent.closed = true;
+      const pts = [{ x: 0, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 0 }];
+      let has3 = false;
+      while (idx < n && pairs[idx][0] !== 0) {
+        const [c, v] = pairs[idx++];
+        if (c === 8) ent.layer = v;
+        else if (c === 62) ent.color = parseInt(v, 10);
+        else if (c === 10) pts[0].x = parseFloat(v);
+        else if (c === 20) pts[0].y = parseFloat(v);
+        else if (c === 11) pts[1].x = parseFloat(v);
+        else if (c === 21) pts[1].y = parseFloat(v);
+        else if (c === 12) pts[2].x = parseFloat(v);
+        else if (c === 22) pts[2].y = parseFloat(v);
+        else if (c === 13) { pts[3].x = parseFloat(v); has3 = true; }
+        else if (c === 23) { pts[3].y = parseFloat(v); has3 = true; }
+      }
+      // Em DXF SOLID, os 4 cantos vêm na ordem bowtie (0, 1, 3, 2)
+      if (type === 'SOLID' && has3) {
+        ent.vertices = [pts[0], pts[1], pts[3], pts[2]];
+      } else {
+        ent.vertices = has3 ? pts : pts.slice(0, 3);
+      }
+      return { ent, nextIdx: idx };
+    }
+
     if (type === 'TEXT' || type === 'MTEXT') {
       ent.x = 0; ent.y = 0; ent.height = 1; ent.rotation = 0; ent.text = '';
       let extraText = '';
+      let ax = null, ay = null, hAlign = 0, vAlign = 0;
       while (idx < n && pairs[idx][0] !== 0) {
         const [c, v] = pairs[idx++];
         if (c === 8) ent.layer = v;
         else if (c === 62) ent.color = parseInt(v, 10);
         else if (c === 10) ent.x = parseFloat(v);
         else if (c === 20) ent.y = parseFloat(v);
+        else if (c === 11) ax = parseFloat(v);
+        else if (c === 21) ay = parseFloat(v);
+        else if (c === 72) hAlign = parseInt(v, 10);
+        else if (c === 73) vAlign = parseInt(v, 10);
         else if (c === 40) ent.height = parseFloat(v);
         else if (c === 50) ent.rotation = parseFloat(v);
         else if (c === 3) extraText += v;
         else if (c === 1) ent.text = v;
+      }
+      // Em DXF TEXT alinhado (centro/direita/meio), o ponto real está em (11, 21)
+      if (type === 'TEXT' && (hAlign !== 0 || vAlign !== 0) && ax !== null && ay !== null && Number.isFinite(ax) && Number.isFinite(ay)) {
+        ent.x = ax;
+        ent.y = ay;
       }
       ent.text = cleanCadText(extraText + ent.text);
       return { ent, nextIdx: idx };
@@ -2946,15 +2958,34 @@ function normalizeLibreDwgDb(db) {
         x2: e.endPoint.x, y2: e.endPoint.y
       };
     }
-    if ((t === 'LWPOLYLINE' || t === '2DPOLYLINE' || t === 'POLYLINE') && Array.isArray(e.vertices)) {
-      // No LibreDWG, flag 512 (0x200) ou flag 1 indica polilinha fechada
+    if (
+      (t === 'LWPOLYLINE' || t === '2DPOLYLINE' || t === 'POLYLINE' || t === 'POLYLINE2D' || t === 'POLYLINE3D' || t === '3DPOLYLINE') &&
+      (Array.isArray(e.vertices) || Array.isArray(e.points))
+    ) {
+      const rawPts = Array.isArray(e.vertices) ? e.vertices : e.points;
       const flag = Number(e.flag || 0);
-      const closed = (flag & 1) !== 0 || (flag & 512) !== 0;
-      const vertices = e.vertices.map(v => ({ x: Number(v.x || 0), y: Number(v.y || 0) }));
+      const vertices = rawPts.map(v => ({ x: Number(v.x || 0), y: Number(v.y || 0) }));
+      const closedByPt = vertices.length >= 3 && Math.hypot(vertices[0].x - vertices[vertices.length - 1].x, vertices[0].y - vertices[vertices.length - 1].y) < 1e-4;
+      const closed = (flag & 1) !== 0 || (flag & 512) !== 0 || closedByPt;
       return { type: 'LWPOLYLINE', layer, color, closed, vertices };
     }
+    if (t === 'SOLID' || t === '3DFACE') {
+      const c1 = e.corner1 || e.points?.[0];
+      const c2 = e.corner2 || e.points?.[1];
+      const c3 = e.corner3 || e.points?.[2];
+      const c4 = e.corner4 || e.points?.[3];
+      if (c1 && c2 && c3) {
+        const vertices = (t === 'SOLID' && c4)
+          ? [{ x: c1.x, y: c1.y }, { x: c2.x, y: c2.y }, { x: c4.x, y: c4.y }, { x: c3.x, y: c3.y }]
+          : (c4 ? [{ x: c1.x, y: c1.y }, { x: c2.x, y: c2.y }, { x: c3.x, y: c3.y }, { x: c4.x, y: c4.y }]
+                : [{ x: c1.x, y: c1.y }, { x: c2.x, y: c2.y }, { x: c3.x, y: c3.y }]);
+        return { type: 'LWPOLYLINE', layer, color, closed: true, vertices };
+      }
+      return null;
+    }
     if (t === 'TEXT') {
-      const pt = e.startPoint || e.endPoint || { x: 0, y: 0 };
+      const useEnd = (e.halign || e.valign) && e.endPoint && Number.isFinite(e.endPoint.x);
+      const pt = (useEnd ? e.endPoint : e.startPoint) || e.endPoint || e.insertionPoint || { x: 0, y: 0 };
       return {
         type: 'TEXT', layer, color,
         x: pt.x, y: pt.y,
@@ -2964,7 +2995,7 @@ function normalizeLibreDwgDb(db) {
       };
     }
     if (t === 'MTEXT') {
-      const pt = e.insertionPoint || { x: 0, y: 0 };
+      const pt = e.insertionPoint || e.startPoint || { x: 0, y: 0 };
       return {
         type: 'MTEXT', layer, color,
         x: pt.x, y: pt.y,
@@ -2995,15 +3026,28 @@ function normalizeLibreDwgDb(db) {
   }
 
   const blocks = new Map();
+  let paperSpaceEnts = [];
   if (db.tables?.BLOCK_RECORD?.entries) {
     for (const b of db.tables.BLOCK_RECORD.entries) {
-      if (!b.name || b.name.startsWith('*Model_Space') || b.name.startsWith('*Paper_Space')) continue;
+      if (!b.name || b.name.startsWith('*Model_Space')) continue;
       const bEnts = (b.entities || []).map(convertEnt).filter(Boolean);
-      blocks.set(b.name, { name: b.name, baseX: 0, baseY: 0, entities: bEnts });
+      if (b.name.startsWith('*Paper_Space')) {
+        if (bEnts.length > paperSpaceEnts.length) paperSpaceEnts = bEnts;
+        continue;
+      }
+      blocks.set(b.name, {
+        name: b.name,
+        baseX: Number(b.basePoint?.x || 0),
+        baseY: Number(b.basePoint?.y || 0),
+        entities: bEnts
+      });
     }
   }
 
-  const entities = (db.entities || []).map(convertEnt).filter(Boolean);
+  let entities = (db.entities || []).map(convertEnt).filter(Boolean);
+  if (entities.length < 3 && paperSpaceEnts.length > entities.length) {
+    entities = paperSpaceEnts;
+  }
   return flattenCadEntities({ header, layers, blocks, entities });
 }
 
@@ -3202,72 +3246,199 @@ function chainSegmentsIntoPolygons(segments, eps = 1e-2) {
 }
 
 /**
- * Remove vértices duplicados e colineares e calcula OBB (Oriented Bounding Box) para um retângulo/polígono de pilar
+ * Simplifica vértices duplicados e colineares de um polígono fechado
  */
-function extractRectangularOBB(rawVerts) {
-  if (!rawVerts || rawVerts.length < 3) return null;
+function simplifyClosedPolygon(rawVerts, collinTol = 0.04) {
+  if (!rawVerts || rawVerts.length < 3) return [];
   const pts = [];
   for (const v of rawVerts) {
+    if (!Number.isFinite(v.x) || !Number.isFinite(v.y)) continue;
     if (pts.length === 0 || dist2D(pts[pts.length - 1], v) > 1e-5) {
       pts.push({ x: v.x, y: v.y });
     }
   }
-  if (pts.length >= 2 && dist2D(pts[0], pts[pts.length - 1]) < 1e-4) pts.pop();
-  if (pts.length < 4 || pts.length > 6) return null;
+  while (pts.length >= 2 && dist2D(pts[0], pts[pts.length - 1]) < 1e-4) pts.pop();
+  if (pts.length < 3) return [];
 
-  // Se houver vértice colinear intermediário, simplifica
-  const clean = [];
-  for (let i = 0; i < pts.length; i++) {
-    const prev = pts[(i - 1 + pts.length) % pts.length];
-    const curr = pts[i];
-    const next = pts[(i + 1) % pts.length];
-    const v1x = curr.x - prev.x, v1y = curr.y - prev.y;
-    const v2x = next.x - curr.x, v2y = next.y - curr.y;
-    const cross = Math.abs(v1x * v2y - v1y * v2x);
-    const l1 = Math.hypot(v1x, v1y), l2 = Math.hypot(v2x, v2y);
-    if (l1 > 1e-6 && l2 > 1e-6 && cross / (l1 * l2) > 0.05) {
-      clean.push(curr);
+  // Remoção iterativa de vértices colineares intermediários (ex.: pilares do Eberick com 8/9 vértices incluindo pontos médios)
+  let cur = pts;
+  for (let pass = 0; pass < 4; pass++) {
+    const nextPts = [];
+    const m = cur.length;
+    if (m < 4) break;
+    for (let i = 0; i < m; i++) {
+      const prev = cur[(i - 1 + m) % m];
+      const curr = cur[i];
+      const next = cur[(i + 1) % m];
+      const v1x = curr.x - prev.x, v1y = curr.y - prev.y;
+      const v2x = next.x - curr.x, v2y = next.y - curr.y;
+      const l1 = Math.hypot(v1x, v1y), l2 = Math.hypot(v2x, v2y);
+      if (l1 <= 1e-6 || l2 <= 1e-6) continue;
+      const sinA = Math.abs(v1x * v2y - v1y * v2x) / (l1 * l2);
+      const cosA = (v1x * v2x + v1y * v2y) / (l1 * l2);
+      // Descarta se quase colinear seguindo em frente (ângulo ~ 0°)
+      if (sinA <= collinTol && cosA > 0) continue;
+      nextPts.push(curr);
+    }
+    if (nextPts.length === cur.length || nextPts.length < 3) {
+      cur = nextPts;
+      break;
+    }
+    cur = nextPts;
+  }
+  return cur;
+}
+
+/**
+ * Envoltória convexa (Andrew's monotone chain) para cálculo de OBB de polígonos multi-vértice
+ */
+function convexHull2D(pts) {
+  if (pts.length <= 3) return pts.slice();
+  const sorted = pts.slice().sort((a, b) => (a.x !== b.x ? a.x - b.x : a.y - b.y));
+  const cross = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+  const lower = [];
+  for (const p of sorted) {
+    while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) lower.pop();
+    lower.push(p);
+  }
+  const upper = [];
+  for (let i = sorted.length - 1; i >= 0; i--) {
+    const p = sorted[i];
+    while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0) upper.pop();
+    upper.push(p);
+  }
+  lower.pop();
+  upper.pop();
+  return lower.concat(upper);
+}
+
+/**
+ * Normaliza ângulo para (-π/2, π/2] e constrói OBB a partir de 4 vértices ordenados ou envoltória convexa
+ */
+function normHalfPi(a) {
+  let r = a;
+  while (r > Math.PI / 2) r -= Math.PI;
+  while (r <= -Math.PI / 2) r += Math.PI;
+  return r;
+}
+
+/**
+ * Remove vértices duplicados e colineares e calcula OBB (Oriented Bounding Box) para um retângulo/polígono de pilar
+ * Suporta polilinhas de qualquer quantidade de vértices (4, 5, 8, 9 do Eberick, chanfrados, rotacionados)
+ */
+function extractRectangularOBB(rawVerts) {
+  const clean = simplifyClosedPolygon(rawVerts, 0.04);
+  if (clean.length < 4) return null;
+
+  const polyArea = Math.abs(polygonSignedArea(clean));
+  if (polyArea < 1e-8) return null;
+
+  // Caso principal: exatamente 4 cantos após simplificação colinear (inclui 100% dos pilares retangulares do Eberick!)
+  if (clean.length === 4) {
+    const cx = (clean[0].x + clean[1].x + clean[2].x + clean[3].x) / 4;
+    const cy = (clean[0].y + clean[1].y + clean[2].y + clean[3].y) / 4;
+
+    const e0x = clean[1].x - clean[0].x, e0y = clean[1].y - clean[0].y;
+    const e1x = clean[2].x - clean[1].x, e1y = clean[2].y - clean[1].y;
+    const e2x = clean[3].x - clean[2].x, e2y = clean[3].y - clean[2].y;
+    const e3x = clean[0].x - clean[3].x, e3y = clean[0].y - clean[3].y;
+    const len0 = Math.hypot(e0x, e0y);
+    const len1 = Math.hypot(e1x, e1y);
+    const len2 = Math.hypot(e2x, e2y);
+    const len3 = Math.hypot(e3x, e3y);
+    if (len0 < 1e-6 || len1 < 1e-6 || len2 < 1e-6 || len3 < 1e-6) return null;
+
+    // Verifica ortogonalidade e consistência dos lados opostos
+    const dot = Math.abs((e0x * e1x + e0y * e1y) / (len0 * len1));
+    if (dot > 0.18) return null;
+    if (Math.min(len0, len2) / Math.max(len0, len2) < 0.85) return null;
+    if (Math.min(len1, len3) / Math.max(len1, len3) < 0.85) return null;
+
+    const w0 = (len0 + len2) / 2;
+    const w1 = (len1 + len3) / 2;
+    const ang0 = normHalfPi(Math.atan2(e0y, e0x));
+    const ang1 = normHalfPi(Math.atan2(e1y, e1x));
+
+    let angleRad, dimX, dimY;
+    if (Math.abs(ang0) <= Math.abs(ang1) + 1e-6) {
+      angleRad = ang0;
+      dimX = w0;
+      dimY = w1;
+    } else {
+      angleRad = ang1;
+      dimX = w1;
+      dimY = w0;
+    }
+
+    return {
+      cx, cy,
+      cadBx: dimX,
+      cadBy: dimY,
+      angleRad,
+      angleDeg: (angleRad * 180) / Math.PI,
+      vertices: clean,
+      area: polyArea
+    };
+  }
+
+  // Fallback para pilares chanfrados ou com muitos vértices na layer de pilar: menor retângulo envolvente (OBB)
+  if (clean.length > 32) return null;
+  const hull = convexHull2D(clean);
+  if (hull.length < 3) return null;
+
+  let best = null;
+  for (let i = 0; i < hull.length; i++) {
+    const a = hull[i];
+    const b = hull[(i + 1) % hull.length];
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const len = Math.hypot(dx, dy);
+    if (len < 1e-7) continue;
+    const ux = dx / len, uy = dy / len;
+    const vx = -uy, vy = ux;
+    let minU = Infinity, maxU = -Infinity, minV = Infinity, maxV = -Infinity;
+    for (const p of hull) {
+      const pu = p.x * ux + p.y * uy;
+      const pv = p.x * vx + p.y * vy;
+      if (pu < minU) minU = pu;
+      if (pu > maxU) maxU = pu;
+      if (pv < minV) minV = pv;
+      if (pv > maxV) maxV = pv;
+    }
+    const du = maxU - minU;
+    const dv = maxV - minV;
+    const obbArea = du * dv;
+    if (!best || obbArea < best.obbArea) {
+      best = { ux, uy, vx, vy, minU, maxU, minV, maxV, du, dv, obbArea };
     }
   }
-  if (clean.length !== 4) return null;
+  if (!best || best.obbArea < 1e-8) return null;
+  // Exige alta retangularidade (>= 78%) para não capturar polígonos irregulares como pilares
+  if (polyArea / best.obbArea < 0.78) return null;
+  const aspect = Math.max(best.du, best.dv) / Math.max(Math.min(best.du, best.dv), 1e-6);
+  if (aspect > 25) return null;
 
-  // Centroide
-  const cx = (clean[0].x + clean[1].x + clean[2].x + clean[3].x) / 4;
-  const cy = (clean[0].y + clean[1].y + clean[2].y + clean[3].y) / 4;
+  const cu = (best.minU + best.maxU) / 2;
+  const cv = (best.minV + best.maxV) / 2;
+  const cx = cu * best.ux + cv * best.vx;
+  const cy = cu * best.uy + cv * best.vy;
 
-  // Vetor da aresta 0->1 e aresta 1->2
-  const e0x = clean[1].x - clean[0].x, e0y = clean[1].y - clean[0].y;
-  const e1x = clean[2].x - clean[1].x, e1y = clean[2].y - clean[1].y;
-  const len0 = Math.hypot(e0x, e0y);
-  const len1 = Math.hypot(e1x, e1y);
-  if (len0 < 1e-6 || len1 < 1e-6) return null;
-
-  // Verifica ortogonalidade aproximada (pilares retangulares/quadrados)
-  const dot = Math.abs((e0x * e1x + e0y * e1y) / (len0 * len1));
-  if (dot > 0.15) return null; // não é retângulo
-
-  // Escolhe o eixo local X como a aresta mais próxima da horizontal global (|cos θ| máximo)
-  let ang0 = Math.atan2(e0y, e0x);
-  let ang1 = Math.atan2(e1y, e1x);
-  function normAngle(a) {
-    let r = a;
-    while (r > Math.PI / 2) r -= Math.PI;
-    while (r <= -Math.PI / 2) r += Math.PI;
-    return r;
-  }
-  ang0 = normAngle(ang0);
-  ang1 = normAngle(ang1);
-
+  const angU = normHalfPi(Math.atan2(best.uy, best.ux));
+  const angV = normHalfPi(Math.atan2(best.vy, best.vx));
   let angleRad, dimX, dimY;
-  if (Math.abs(ang0) <= Math.abs(ang1)) {
-    angleRad = ang0;
-    dimX = len0;
-    dimY = len1;
+  if (Math.abs(angU) <= Math.abs(angV) + 1e-6) {
+    angleRad = angU; dimX = best.du; dimY = best.dv;
   } else {
-    angleRad = ang1;
-    dimX = len1;
-    dimY = len0;
+    angleRad = angV; dimX = best.dv; dimY = best.du;
   }
+
+  const cosA = Math.cos(angleRad), sinA = Math.sin(angleRad);
+  const hx = dimX / 2, hy = dimY / 2;
+  const verts = [
+    { x: cx - hx * cosA + hy * sinA, y: cy - hx * sinA - hy * cosA },
+    { x: cx + hx * cosA + hy * sinA, y: cy + hx * sinA - hy * cosA },
+    { x: cx + hx * cosA - hy * sinA, y: cy + hx * sinA + hy * cosA },
+    { x: cx - hx * cosA - hy * sinA, y: cy - hx * sinA + hy * cosA }
+  ];
 
   return {
     cx, cy,
@@ -3275,27 +3446,252 @@ function extractRectangularOBB(rawVerts) {
     cadBy: dimY,
     angleRad,
     angleDeg: (angleRad * 180) / Math.PI,
-    vertices: clean,
-    area: Math.abs(polygonSignedArea(clean))
+    vertices: verts,
+    area: polyArea
   };
+}
+
+/**
+ * Constrói o(s) polígono(s) do contorno externo da laje usando grafo planar
+ * sobre os segmentos de borda/vigas (FO-Vigas) + arestas dos pilares (FO-Pilares).
+ * Isso fecha automaticamente as interrupções das linhas de viga nas faces dos pilares,
+ * ignora vigas internas (mantendo pilares internos corretamente como "Interno")
+ * e preserva reentrâncias externas / caixas de escada abertas (como no Eberick).
+ */
+function buildOuterSlabPolygons(borderSegments, validColumns, cadToCm, diagScene) {
+  if (!borderSegments || borderSegments.length === 0) return [];
+
+  const eps = Math.max(1.5 / cadToCm, diagScene * 1e-4);
+  const rawSegs = [];
+  for (const s of borderSegments) {
+    if (Math.hypot(s.x2 - s.x1, s.y2 - s.y1) > eps * 0.4) {
+      rawSegs.push({ x1: s.x1, y1: s.y1, x2: s.x2, y2: s.y2, isBorder: true });
+    }
+  }
+  for (const col of validColumns) {
+    const verts = col.vertices || [];
+    for (let i = 0; i < verts.length; i++) {
+      const a = verts[i], b = verts[(i + 1) % verts.length];
+      if (Math.hypot(b.x - a.x, b.y - a.y) > eps * 0.4) {
+        rawSegs.push({ x1: a.x, y1: a.y, x2: b.x, y2: b.y, isBorder: false });
+      }
+    }
+  }
+  if (rawSegs.length === 0) return [];
+
+  // 1) Coleta todos os vértices extremos com snapping por tolerância eps
+  const pts = [];
+  function addPt(x, y) {
+    for (let i = 0; i < pts.length; i++) {
+      if (Math.hypot(pts[i].x - x, pts[i].y - y) <= eps) return i;
+    }
+    pts.push({ x, y });
+    return pts.length - 1;
+  }
+
+  const segBBoxes = rawSegs.map(s => {
+    addPt(s.x1, s.y1);
+    addPt(s.x2, s.y2);
+    return {
+      minX: Math.min(s.x1, s.x2) - eps,
+      maxX: Math.max(s.x1, s.x2) + eps,
+      minY: Math.min(s.y1, s.y2) - eps,
+      maxY: Math.max(s.y1, s.y2) + eps
+    };
+  });
+
+  // 2) Interseções próprias entre segmentos (com filtro rápido AABB)
+  for (let i = 0; i < rawSegs.length; i++) {
+    const a = rawSegs[i];
+    const ba = segBBoxes[i];
+    const d1x = a.x2 - a.x1, d1y = a.y2 - a.y1;
+    for (let j = i + 1; j < rawSegs.length; j++) {
+      const bb = segBBoxes[j];
+      if (ba.maxX < bb.minX || bb.maxX < ba.minX || ba.maxY < bb.minY || bb.maxY < ba.minY) continue;
+      const b = rawSegs[j];
+      const d2x = b.x2 - b.x1, d2y = b.y2 - b.y1;
+      const denom = d1x * d2y - d1y * d2x;
+      if (Math.abs(denom) < 1e-10) continue;
+      const t = ((b.x1 - a.x1) * d2y - (b.y1 - a.y1) * d2x) / denom;
+      const u = ((b.x1 - a.x1) * d1y - (b.y1 - a.y1) * d1x) / denom;
+      if (t >= -1e-4 && t <= 1 + 1e-4 && u >= -1e-4 && u <= 1 + 1e-4) {
+        addPt(a.x1 + t * d1x, a.y1 + t * d1y);
+      }
+    }
+  }
+
+  // 3) Divide cada segmento em todos os vértices (incluindo junções T) e monta adjacência
+  const adj = Array.from({ length: pts.length }, () => new Set());
+  for (let si = 0; si < rawSegs.length; si++) {
+    const s = rawSegs[si];
+    const b = segBBoxes[si];
+    const dx = s.x2 - s.x1, dy = s.y2 - s.y1;
+    const len = Math.hypot(dx, dy);
+    if (len <= eps * 0.5) continue;
+    const len2 = len * len;
+    const tEps = eps / len;
+    const onSeg = [];
+    for (let pi = 0; pi < pts.length; pi++) {
+      const p = pts[pi];
+      if (p.x < b.minX || p.x > b.maxX || p.y < b.minY || p.y > b.maxY) continue;
+      const t = ((p.x - s.x1) * dx + (p.y - s.y1) * dy) / len2;
+      if (t < -tEps || t > 1 + tEps) continue;
+      const tc = Math.max(0, Math.min(1, t));
+      const px = s.x1 + tc * dx;
+      const py = s.y1 + tc * dy;
+      if (Math.hypot(p.x - px, p.y - py) <= eps) {
+        onSeg.push({ pi, t });
+      }
+    }
+    onSeg.sort((a, b2) => a.t - b2.t);
+    for (let k = 0; k + 1 < onSeg.length; k++) {
+      const u = onSeg[k].pi, v = onSeg[k + 1].pi;
+      if (u !== v) {
+        adj[u].add(v);
+        adj[v].add(u);
+      }
+    }
+  }
+
+  // 4) Fecha pequenas lacunas de desenho (<= 12 cm) entre pontas soltas (grau 1)
+  const gapMax = 12.0 / cadToCm;
+  const deg1 = [];
+  for (let i = 0; i < pts.length; i++) {
+    if (adj[i].size === 1) deg1.push(i);
+  }
+  for (const u of deg1) {
+    if (adj[u].size !== 1) continue;
+    const prevNb = Array.from(adj[u])[0];
+    let bestV = -1, bestD = gapMax;
+    for (let v = 0; v < pts.length; v++) {
+      if (v === u || v === prevNb || adj[v].size === 0) continue;
+      const d = dist2D(pts[u], pts[v]);
+      if (d < bestD) { bestD = d; bestV = v; }
+    }
+    if (bestV >= 0) {
+      adj[u].add(bestV);
+      adj[bestV].add(u);
+    }
+  }
+
+  // 5) Remove arestas pendentes (pontas soltas de grau 1)
+  let pruned = true;
+  while (pruned) {
+    pruned = false;
+    for (let i = 0; i < pts.length; i++) {
+      if (adj[i].size === 1) {
+        const nb = Array.from(adj[i])[0];
+        adj[i].clear();
+        adj[nb].delete(i);
+        pruned = true;
+      }
+    }
+  }
+
+  // 6) Para cada componente conexo com ciclos, percorre a face externa (CCW, exterior sempre à direita)
+  const visitedComp = new Set();
+  const outerPolys = [];
+  const maxColArea = validColumns.reduce((m, c) => Math.max(m, c.area || 0), 0);
+  const minSlabAreaCad = Math.max(maxColArea * 2.5, 40000 / (cadToCm * cadToCm)); // >= 4 m² e > 2.5x maior pilar
+
+  for (let start = 0; start < pts.length; start++) {
+    if (adj[start].size < 2 || visitedComp.has(start)) continue;
+    const comp = [];
+    const queue = [start];
+    visitedComp.add(start);
+    while (queue.length > 0) {
+      const u = queue.shift();
+      comp.push(u);
+      for (const v of adj[u]) {
+        if (!visitedComp.has(v)) {
+          visitedComp.add(v);
+          queue.push(v);
+        }
+      }
+    }
+
+    // Vértice mais à esquerda (desempate: mais abaixo) pertence garantidamente ao contorno externo
+    let v0 = comp[0];
+    for (const u of comp) {
+      if (pts[u].x < pts[v0].x - 1e-6 || (Math.abs(pts[u].x - pts[v0].x) <= 1e-6 && pts[u].y < pts[v0].y)) {
+        v0 = u;
+      }
+    }
+
+    // Primeira aresta saindo de v0: menor ângulo em [-π/2, +π/2] mantém exterior à direita
+    let bestFirst = -1, bestAng = Infinity;
+    for (const nb of adj[v0]) {
+      const ang = Math.atan2(pts[nb].y - pts[v0].y, pts[nb].x - pts[v0].x);
+      if (ang < bestAng) { bestAng = ang; bestFirst = nb; }
+    }
+    if (bestFirst < 0) continue;
+
+    const poly = [pts[v0]];
+    let prev = v0;
+    let curr = bestFirst;
+    const maxSteps = comp.length * 4 + 32;
+    let closedOk = false;
+
+    for (let step = 0; step < maxSteps; step++) {
+      if (curr === v0 && step > 0) { closedOk = true; break; }
+      poly.push(pts[curr]);
+      const revAng = Math.atan2(pts[prev].y - pts[curr].y, pts[prev].x - pts[curr].x);
+      let nextV = -1, bestDelta = Infinity;
+      for (const nb of adj[curr]) {
+        const ang = Math.atan2(pts[nb].y - pts[curr].y, pts[nb].x - pts[curr].x);
+        let delta = ang - revAng;
+        while (delta <= 1e-9) delta += 2 * Math.PI;
+        if (delta < bestDelta) { bestDelta = delta; nextV = nb; }
+      }
+      if (nextV < 0) break;
+      prev = curr;
+      curr = nextV;
+    }
+
+    if (closedOk && poly.length >= 3) {
+      const area = Math.abs(polygonSignedArea(poly));
+      if (area >= minSlabAreaCad) {
+        outerPolys.push({ poly, area });
+      }
+    }
+  }
+
+  outerPolys.sort((a, b) => b.area - a.area);
+  return outerPolys.map(o => o.poly);
+}
+
+/**
+ * Distância mínima de um ponto (px, py) ao perímetro de um polígono
+ */
+function pointToPolygonEdgeDist(px, py, poly) {
+  let best = Infinity;
+  for (let i = 0; i < poly.length; i++) {
+    const a = poly[i], b = poly[(i + 1) % poly.length];
+    const d = pointToSegmentDist(px, py, a.x, a.y, b.x, b.y);
+    if (d < best) best = d;
+  }
+  return best;
 }
 
 /**
  * Detecta automaticamente quais layers do Eberick correspondem a Pilares, Contorno/Vigas, Aberturas e Capitéis
  */
 function autoDetectEberickLayers(scene) {
-  const names = scene.layers.map(l => l.name);
-  const match = (re) => names.filter(n => re.test(n));
+  const geomLayers = scene.layers.filter(l => (l.types.LWPOLYLINE || 0) + (l.types.LINE || 0) > 0);
+  const excludeRe = /hach|hatch|txt|text|cota|dim|eixo|arm|ferr|estrib|nome|num|legenda|tabela|t[íi]tulo|pun[cç]/i;
+  const candidateNames = geomLayers.map(l => l.name).filter(n => !excludeRe.test(n));
+  const match = (re) => candidateNames.filter(n => re.test(n));
 
   let pillarLayers = match(/fo-pilares|pilar|pil\b|^pil_|p_cont|forma_p|colun/i);
   let borderLayers = match(/fo-vigas|viga|vig\b|borda|contorno|laje|perim/i);
   let openingLayers = match(/abert|furo|shaft|vazio|escad|elev/i);
   let capitalLayers = match(/capit|drop|mesa/i);
 
-  // Fallback se não encontrou layer pelo nome: procura layer com retângulos fechados tipo pilar
+  // Fallback se não encontrou layer de pilares pelo nome: procura layer geométrica (não texto/tabela) com retângulos fechados
   if (pillarLayers.length === 0) {
     const rectCounts = new Map();
     for (const e of scene.entities) {
+      if (excludeRe.test(e.layer)) continue;
       if (e.type === 'LWPOLYLINE' && extractRectangularOBB(e.vertices)) {
         rectCounts.set(e.layer, (rectCounts.get(e.layer) || 0) + 1);
       }
@@ -3308,9 +3704,226 @@ function autoDetectEberickLayers(scene) {
 }
 
 /**
+ * Extrai tabela embutida de esforços de punção (Eberick / TQS / AutoCAD)
+ * Suporta tanto layout empilhado do Eberick (Msdb acima de Msdh na mesma coluna X)
+ * quanto layout lado-a-lado (Pilar | Fsd | Msdb | Msdh).
+ */
+function extractEmbeddedEffortsTable(texts, cadToCm) {
+  const empty = { embeddedLoads: {}, tableBounds: null };
+  if (!texts || texts.length === 0) return empty;
+
+  const pilarHeaders = texts.filter(t => /^pilar$/i.test(t.text.trim()));
+  const fsdHeaders = texts.filter(t => /^(fsd|nd|fz|f\s*sd)$/i.test(t.text.trim()));
+  if (pilarHeaders.length === 0 || fsdHeaders.length === 0) return empty;
+
+  // Encontra o par (Pilar, Fsd) alinhado na mesma linha horizontal (cabeçalho da tabela)
+  let hdrPilar = null, hdrFsd = null, bestScore = Infinity;
+  for (const ph of pilarHeaders) {
+    for (const fh of fsdHeaders) {
+      const dy = Math.abs(fh.y - ph.y);
+      const dx = fh.x - ph.x;
+      if (dx > 0 && dy <= Math.max(30 / cadToCm, Math.abs(dx) * 0.5)) {
+        const score = dy * 4 + dx;
+        if (score < bestScore) { bestScore = score; hdrPilar = ph; hdrFsd = fh; }
+      }
+    }
+  }
+  if (!hdrPilar || !hdrFsd) return empty;
+
+  const colDxBase = Math.max(hdrFsd.x - hdrPilar.x, 15 / cadToCm);
+  const hdrY = hdrPilar.y;
+  const maxTableWidth = colDxBase * 18;
+  const hdrBandTop = hdrY + colDxBase * 1.2;
+  const hdrBandBot = hdrY - colDxBase * 3.5;
+
+  // Textos pertencentes ao cabeçalho da tabela (mesma faixa vertical e à direita de Pilar)
+  const hdrTexts = texts.filter(t =>
+    t.x >= hdrPilar.x - colDxBase * 0.6 &&
+    t.x <= hdrPilar.x + maxTableWidth &&
+    t.y <= hdrBandTop &&
+    t.y >= hdrBandBot
+  );
+
+  const findHdr = (re) => hdrTexts.find(t => re.test(t.text.trim()));
+  const hdrMsdb = findHdr(/^(msdb|msdx|msd,?x|mx)$/i);
+  const hdrMsdh = findHdr(/^(msdh|msdy|msd,?y|my)$/i);
+  const hdrRhoX = findHdr(/^taxa\s*as[_\s]?x$/i);
+  const hdrRhoY = findHdr(/^taxa\s*as[_\s]?y$/i);
+
+  // Calcula tolerância horizontal dinâmica a partir das colunas distintas do cabeçalho
+  const distinctColXs = [hdrPilar.x, hdrFsd.x, hdrMsdb?.x, hdrMsdh?.x, hdrRhoX?.x]
+    .filter(v => Number.isFinite(v))
+    .sort((a, b) => a - b);
+  let minColDx = colDxBase;
+  for (let i = 1; i < distinctColXs.length; i++) {
+    const gap = distinctColXs[i] - distinctColXs[i - 1];
+    if (gap > colDxBase * 0.25 && gap < minColDx) minColDx = gap;
+  }
+  const tolXCol = Math.min(minColDx * 0.44, 48 / cadToCm);
+
+  // Detecta se Msdh está empilhado verticalmente abaixo de Msdb na mesma coluna X (padrão Eberick!)
+  const stackedM = Boolean(hdrMsdb && hdrMsdh && Math.abs(hdrMsdh.x - hdrMsdb.x) <= tolXCol);
+  const dyMsdh = stackedM ? (hdrMsdh.y - hdrMsdb.y) : 0;
+  const stackedRho = Boolean(hdrRhoX && hdrRhoY && Math.abs(hdrRhoY.x - hdrRhoX.x) <= tolXCol);
+  const dyRhoY = stackedRho ? (hdrRhoY.y - hdrRhoX.y) : 0;
+
+  const stackStep = Math.abs(dyMsdh) > 1e-4 ? Math.abs(dyMsdh) : (Math.abs(dyRhoY) > 1e-4 ? Math.abs(dyRhoY) : 0);
+  const tolYRow = stackStep > 0 ? Math.min(stackStep * 0.44, 20 / cadToCm) : Math.min(colDxBase * 0.45, 22 / cadToCm);
+
+  // Detecta unidades declaradas logo abaixo dos cabeçalhos: (tf), (kN), (tf.m), (kN.m), (kgf.m)
+  const findUnitNearX = (colX) => {
+    if (!Number.isFinite(colX)) return '';
+    const u = hdrTexts.find(t =>
+      Math.abs(t.x - colX) <= tolXCol &&
+      t.y < hdrY - 1e-4 &&
+      /^\(.*\)$/.test(t.text.trim())
+    );
+    return u ? u.text.trim().toLowerCase() : '';
+  };
+  const fsdUnit = findUnitNearX(hdrFsd.x);
+  const mUnit = findUnitNearX(hdrMsdb?.x);
+
+  const fsdMult = /kn/.test(fsdUnit) ? 1.0 : 9.80665; // padrão Eberick: (tf) -> kN
+  const explicitMScale = /kn/.test(mUnit)
+    ? 1.0
+    : (/kgf/.test(mUnit) ? (9.80665 / 1000.0) : (/tf/.test(mUnit) ? 9.80665 : null));
+
+  const valNear = (colX, yTarget) => {
+    if (!Number.isFinite(colX)) return null;
+    let best = null, bestDy = tolYRow;
+    for (const t of texts) {
+      if (Math.abs(t.x - colX) > tolXCol) continue;
+      const dy = Math.abs(t.y - yTarget);
+      if (dy < bestDy) {
+        const num = parseFloat(t.text.trim().replace(',', '.'));
+        if (Number.isFinite(num)) { bestDy = dy; best = num; }
+      }
+    }
+    return best;
+  };
+
+  const embeddedLoads = {};
+  let minTableY = hdrBandBot;
+  let maxTableX = hdrFsd.x + colDxBase * 2;
+  for (const ht of hdrTexts) {
+    if (ht.x > maxTableX) maxTableX = ht.x;
+  }
+
+  // Varre todas as linhas de pilares abaixo do cabeçalho "Pilar"
+  for (const t of texts) {
+    const txt = t.text.trim();
+    if (t.y >= hdrY - tolYRow) continue;
+    if (Math.abs(t.x - hdrPilar.x) > tolXCol) continue;
+    if (!/^P\s*\d+[A-Z0-9_-]*$/i.test(txt)) continue;
+
+    const fsdRaw = valNear(hdrFsd.x, t.y);
+    if (fsdRaw === null) continue;
+
+    const mxRaw = hdrMsdb ? (valNear(hdrMsdb.x, t.y) ?? 0) : 0;
+    const myRaw = hdrMsdh
+      ? (valNear(hdrMsdh.x, stackedM ? (t.y + dyMsdh) : t.y) ?? 0)
+      : 0;
+    const rhoXRaw = hdrRhoX ? (valNear(hdrRhoX.x, t.y) ?? 0) : 0;
+    const rhoYRaw = hdrRhoY ? (valNear(hdrRhoY.x, stackedRho ? (t.y + dyRhoY) : t.y) ?? 0) : 0;
+
+    const mScale = explicitMScale !== null
+      ? explicitMScale
+      : ((Math.abs(mxRaw) > 200 || Math.abs(myRaw) > 200) ? (9.80665 / 1000.0) : 9.80665);
+
+    const key = txt.replace(/\s+/g, '').toUpperCase();
+    embeddedLoads[key] = {
+      FSd: Number((Math.abs(fsdRaw) * fsdMult).toFixed(2)),
+      MSdx: Number((Math.abs(mxRaw) * mScale).toFixed(2)),
+      MSdy: Number((Math.abs(myRaw) * mScale).toFixed(2)),
+      rhoX: rhoXRaw > 0 ? Number(rhoXRaw.toFixed(4)) : 0,
+      rhoY: rhoYRaw > 0 ? Number(rhoYRaw.toFixed(4)) : 0
+    };
+    if (t.y < minTableY) minTableY = t.y;
+  }
+
+  const hasRows = Object.keys(embeddedLoads).length > 0;
+  const tableBounds = hasRows ? {
+    minX: hdrPilar.x - colDxBase * 0.8,
+    maxX: maxTableX + colDxBase * 2.0,
+    minY: minTableY - colDxBase * 4.0,
+    maxY: hdrY + colDxBase * 1.5
+  } : null;
+
+  return { embeddedLoads, tableBounds };
+}
+
+/**
+ * Extrai metadados da prancha (Nome do Pavimento, Espessura da Laje h=, fck se declarado)
+ */
+function extractDrawingMetadata(texts, tableBounds) {
+  let floorName = null;
+  let slabH = null;
+  let fck = null;
+  const slabNames = [];
+
+  const inTable = (t) => tableBounds &&
+    t.x >= tableBounds.minX && t.x <= tableBounds.maxX &&
+    t.y >= tableBounds.minY && t.y <= tableBounds.maxY;
+
+  for (const t of texts) {
+    const txt = (t.text || '').trim();
+    if (!txt) continue;
+
+    // Título do pavimento (ex.: "VERIFICAÇÃO DE PUNÇÃO DAS LAJES DO PAVIMENTO TIPO 1 (NÍVEL 981)")
+    if (!floorName) {
+      const mPav = txt.match(/PAVIMENTO\s+(.+)/i);
+      if (mPav) {
+        floorName = mPav[1].trim().replace(/\s+/g, ' ');
+      }
+    }
+
+    if (inTable(t)) continue;
+    if (/legenda|contorno|trd|tsd/i.test(txt)) continue;
+
+    // Espessura da laje na planta (ex.: "h=20", "h = 22 cm", "e=18")
+    const mH = txt.match(/(?:^|\s)[he]\s*=\s*(\d{1,2}(?:[.,]\d)?)\s*(?:cm)?(?:\s|$)/i);
+    if (mH && slabH === null) {
+      const hv = parseFloat(mH[1].replace(',', '.'));
+      if (hv >= 10 && hv <= 60) slabH = hv;
+    }
+
+    // Identificação da laje (ex.: "L401", "L1")
+    if (/^L\d+[A-Z]?$/i.test(txt)) {
+      slabNames.push(txt.toUpperCase());
+    }
+
+    // fck explícito (ex.: "fck = 35 MPa" ou "fck=30")
+    if (fck === null) {
+      const mFck = txt.match(/fck\s*[:=]\s*(\d{2})\s*(?:mpa)?/i);
+      if (mFck) {
+        const fv = parseInt(mFck[1], 10);
+        if (fv >= 20 && fv <= 90) fck = fv;
+      }
+    }
+  }
+
+  return { floorName, slabH, fck, slabNames };
+}
+
+/**
+ * Distância mínima de um ponto (px, py) ao retângulo OBB do pilar (em unidades CAD)
+ */
+function pointToColumnBoxDist(px, py, col) {
+  const dx = px - col.cx;
+  const dy = py - col.cy;
+  const cosA = Math.cos(col.angleRad || 0);
+  const sinA = Math.sin(col.angleRad || 0);
+  const lx = dx * cosA + dy * sinA;
+  const ly = -dx * sinA + dy * cosA;
+  const ex = Math.max(0, Math.abs(lx) - col.cadBx / 2);
+  const ey = Math.max(0, Math.abs(ly) - col.cadBy / 2);
+  return Math.hypot(ex, ey);
+}
+
+/**
  * Analisa a cena CAD (DWG ou DXF), detecta escala, mede todos os pilares,
- * classifica Interno / Borda / Canto, lê tabelas embutidas de esforços (Fsd/Msdb/Msdh)
- * e calcula projeção de aberturas próximas (a <= 6d)
+ * classifica Interno / Borda / Canto, lê tabelas embutidas de esforços (Fsd/Msdb/Msdh),
+ * extrai metadados da prancha (pavimento, h da laje, fck) e calcula projeção de aberturas próximas (a <= 6d)
  */
 function analyzeEberickScene(scene, options = {}) {
   const detectedLayers = autoDetectEberickLayers(scene);
@@ -3371,25 +3984,24 @@ function analyzeEberickScene(scene, options = {}) {
   };
 
   if (!cadToCm) {
-    // Mediana da menor dimensão dos pilares detectados
     const minSides = dedupColumns.map(c => Math.min(c.cadBx, c.cadBy)).filter(v => v > 1e-6).sort((a, b) => a - b);
     const medMin = minSides.length > 0 ? minSides[Math.floor(minSides.length / 2)] : 20;
 
-    if (detectedScaleDenom && medMin * detectedScaleDenom >= 10 && medMin * detectedScaleDenom <= 80) {
+    if (detectedScaleDenom && medMin * detectedScaleDenom >= 10 && medMin * detectedScaleDenom <= 120) {
       // Ex.: pilar 20cm desenhado em 1:50 em cm no papel = 0.40 -> 0.40 * 50 = 20 cm
       cadToCm = detectedScaleDenom;
       scaleInfo.modeLabel = `1:${detectedScaleDenom} (cm no papel → ×${detectedScaleDenom})`;
-    } else if (detectedScaleDenom && (medMin * detectedScaleDenom) / 10 >= 10 && (medMin * detectedScaleDenom) / 10 <= 80) {
+    } else if (detectedScaleDenom && (medMin * detectedScaleDenom) / 10 >= 10 && (medMin * detectedScaleDenom) / 10 <= 120) {
       // Ex.: pilar 20cm (200mm) desenhado em 1:50 em mm no papel = 4.0 -> 4.0 * 5 = 20 cm
       cadToCm = detectedScaleDenom / 10;
       scaleInfo.modeLabel = `1:${detectedScaleDenom} (mm no papel → ×${cadToCm})`;
-    } else if (medMin >= 10 && medMin <= 80) {
+    } else if (medMin >= 10 && medMin <= 120) {
       cadToCm = 1;
       scaleInfo.modeLabel = detectedScaleDenom ? `1:1 em cm (carimbo 1:${detectedScaleDenom})` : '1:1 (cm)';
-    } else if (medMin >= 100 && medMin <= 800) {
+    } else if (medMin >= 100 && medMin <= 1200) {
       cadToCm = 0.1;
       scaleInfo.modeLabel = '1:1 (mm → ÷10)';
-    } else if (medMin >= 0.10 && medMin <= 0.80) {
+    } else if (medMin >= 0.10 && medMin <= 1.20) {
       cadToCm = 100;
       scaleInfo.modeLabel = '1:1 (m → ×100)';
     } else {
@@ -3402,14 +4014,14 @@ function analyzeEberickScene(scene, options = {}) {
     scaleInfo.modeLabel = `Calibrada (×${cadToCm.toFixed(3)} cm/unid)`;
   }
 
-  // Filtra falsos retângulos que não têm dimensões plausíveis de pilar (entre 10 cm e 450 cm)
+  // Filtra falsos retângulos que não têm dimensões plausíveis de pilar (entre 10 cm e 600 cm)
   const validColumns = dedupColumns.filter(c => {
     const w = c.cadBx * cadToCm;
     const h = c.cadBy * cadToCm;
-    return Math.min(w, h) >= 10 && Math.max(w, h) <= 450;
+    return Math.min(w, h) >= 10 && Math.max(w, h) <= 600;
   });
 
-  // 4) Extrai contorno da laje (vigas/bordas) e aberturas (furos)
+  // 4) Extrai contorno da laje (vigas/bordas) via grafo planar (FO-Vigas + arestas FO-Pilares)
   const borderSegments = [];
   const borderPolygons = [];
   for (const e of scene.entities) {
@@ -3426,29 +4038,50 @@ function analyzeEberickScene(scene, options = {}) {
       if (e.closed && verts.length >= 3) borderPolygons.push(verts);
     }
   }
-  // Encadeia linhas de borda em polígonos fechados para identificar o polígono externo da laje
-  const chainEps = Math.max(2.0 / cadToCm, diagScene * 0.002);
-  const chainedBorders = chainSegmentsIntoPolygons(borderSegments, chainEps);
-  const allBorderLoops = [...borderPolygons, ...chainedBorders].filter(p => p.length >= 3);
-  allBorderLoops.sort((a, b) => Math.abs(polygonSignedArea(b)) - Math.abs(polygonSignedArea(a)));
-  const slabOuterPolygon = allBorderLoops.length > 0 ? allBorderLoops[0] : null;
 
-  // Extrai aberturas (furos) da layer de aberturas
+  const planarOuterPolys = buildOuterSlabPolygons(borderSegments, validColumns, cadToCm, diagScene);
+  const chainEps = Math.max(2.0 / cadToCm, diagScene * 0.002);
+  let slabOuterPolygons = planarOuterPolys;
+  if (slabOuterPolygons.length === 0) {
+    const chainedBorders = chainSegmentsIntoPolygons(borderSegments, chainEps);
+    const allBorderLoops = [...borderPolygons, ...chainedBorders].filter(p => p.length >= 3);
+    allBorderLoops.sort((a, b) => Math.abs(polygonSignedArea(b)) - Math.abs(polygonSignedArea(a)));
+    slabOuterPolygons = allBorderLoops;
+  }
+  const slabOuterPolygon = slabOuterPolygons.length > 0 ? slabOuterPolygons[0] : null;
+
+  // Extrai aberturas (furos) da layer de aberturas (sem duplicar diagonais/sobreposições)
   const openingSegments = [];
-  const openingPolygons = [];
+  const rawOpeningPolys = [];
   for (const e of scene.entities) {
     if (!openingLayers.has(e.layer)) continue;
     if (e.type === 'LINE') {
       openingSegments.push({ x1: e.x1, y1: e.y1, x2: e.x2, y2: e.y2 });
     } else if (e.type === 'LWPOLYLINE' && e.vertices.length >= 3) {
-      openingPolygons.push(e.vertices);
+      const simp = simplifyClosedPolygon(e.vertices, 0.03);
+      if (simp.length >= 3 && Math.abs(polygonSignedArea(simp)) * cadToCm * cadToCm > 25) {
+        rawOpeningPolys.push(simp);
+      }
     }
   }
   const chainedOpenings = chainSegmentsIntoPolygons(openingSegments, chainEps);
   for (const op of chainedOpenings) {
-    if (op.length >= 3 && Math.abs(polygonSignedArea(op)) * cadToCm * cadToCm > 100) {
-      openingPolygons.push(op);
+    const simp = simplifyClosedPolygon(op, 0.03);
+    if (simp.length >= 3 && Math.abs(polygonSignedArea(simp)) * cadToCm * cadToCm > 50) {
+      rawOpeningPolys.push(simp);
     }
+  }
+  // Deduplica aberturas idênticas (mesmo centroide)
+  const openingPolygons = [];
+  for (const op of rawOpeningPolys) {
+    const ocx = op.reduce((s, p) => s + p.x, 0) / op.length;
+    const ocy = op.reduce((s, p) => s + p.y, 0) / op.length;
+    const dup = openingPolygons.find(ex => {
+      const ecx = ex.reduce((s, p) => s + p.x, 0) / ex.length;
+      const ecy = ex.reduce((s, p) => s + p.y, 0) / ex.length;
+      return Math.hypot(ocx - ecx, ocy - ecy) * cadToCm < 5.0;
+    });
+    if (!dup) openingPolygons.push(op);
   }
 
   // Extrai capitéis se houver layer dedicada
@@ -3461,59 +4094,17 @@ function analyzeEberickScene(scene, options = {}) {
     }
   }
 
-  // 4.5) Detecta tabela de esforços embutida na própria prancha CAD (Pilar | Fsd | Msdb/Msdx | Msdh/Msdy)
-  let colPilarX = null, colFsdX = null, colMsdbX = null, colMsdhX = null;
-  for (const t of texts) {
-    const low = t.text.trim().toLowerCase();
-    if (low === 'pilar') colPilarX = t.x;
-    else if (low === 'fsd' || low === 'nd' || low === 'fz') colFsdX = t.x;
-    else if (low === 'msdb' || low === 'msdx' || low === 'mx') colMsdbX = t.x;
-    else if (low === 'msdh' || low === 'msdy' || low === 'my') colMsdhX = t.x;
-  }
+  // 4.5) Tabela embutida de esforços (Eberick / TQS) + Metadados da prancha (pavimento, h=, fck)
+  const { embeddedLoads, tableBounds } = extractEmbeddedEffortsTable(texts, cadToCm);
+  const metadata = extractDrawingMetadata(texts, tableBounds);
 
-  const embeddedLoads = {};
-  const tolXCol = 65.0 / cadToCm;
-  const tolYRow = 25.0 / cadToCm;
-  if (colPilarX !== null && colFsdX !== null) {
-    const valNear = (colX, yTarget) => {
-      if (colX === null) return null;
-      let best = null, bestDy = tolYRow;
-      for (const t of texts) {
-        const dy = Math.abs(t.y - yTarget);
-        if (Math.abs(t.x - colX) < tolXCol && dy < bestDy) {
-          const num = parseFloat(t.text.trim().replace(',', '.'));
-          if (Number.isFinite(num)) { bestDy = dy; best = num; }
-        }
-      }
-      return best;
-    };
-    for (const t of texts) {
-      const txt = t.text.trim();
-      if (Math.abs(t.x - colPilarX) < tolXCol && /^P\d+[A-Z0-9_-]*$/i.test(txt)) {
-        const fsdRaw = valNear(colFsdX, t.y);
-        if (fsdRaw !== null) {
-          const mxRaw = valNear(colMsdbX, t.y) || 0;
-          const myRaw = valNear(colMsdhX, t.y) || 0;
-          // Tabelas Eberick/TQS costumam trazer Fsd em tf e Msdb/Msdh em kgf·m (ou tf·m): converte p/ kN e kN·m
-          const fsdKn = Math.abs(fsdRaw) * 9.80665;
-          const mScale = (Math.abs(mxRaw) > 200 || Math.abs(myRaw) > 200) ? (9.80665 / 1000.0) : 9.80665;
-          embeddedLoads[txt.toUpperCase()] = {
-            FSd: Number(fsdKn.toFixed(2)),
-            MSdx: Number((Math.abs(mxRaw) * mScale).toFixed(2)),
-            MSdy: Number((Math.abs(myRaw) * mScale).toFixed(2))
-          };
-        }
-      }
-    }
-  }
-  const limiteXPlanta = (colPilarX !== null && Object.keys(embeddedLoads).length > 0)
-    ? (colPilarX - 100.0 / cadToCm)
-    : Infinity;
+  // 5) Associa textos de pilares (P1, P2, P15...) na planta por menor distância global à caixa do pilar
+  const isInTable = (t) => tableBounds &&
+    t.x >= tableBounds.minX && t.x <= tableBounds.maxX &&
+    t.y >= tableBounds.minY && t.y <= tableBounds.maxY;
 
-  // 5) Associa textos de pilares (P1, P2, P15...) na área da planta aos pilares medidos
-  const colLabelTexts = texts.filter(t => /^P\s*\d+[A-Z0-9_-]*$/i.test(t.text.trim()) && t.x < limiteXPlanta);
-  const usedLabelIndices = new Set();
-  const maxLabelDistCad = 240 / cadToCm;
+  const colLabelTexts = texts.filter(t => /^P\s*\d+[A-Z0-9_-]*$/i.test(t.text.trim()) && !isInTable(t));
+  const maxLabelBoxDistCad = 180 / cadToCm;
 
   // Ordena pilares (topo -> base, esquerda -> direita) para numeração limpa se faltar texto
   validColumns.sort((a, b) => {
@@ -3522,36 +4113,55 @@ function analyzeEberickScene(scene, options = {}) {
     return (a.cx - b.cx) * cadToCm;
   });
 
+  // Emparelhamento guloso global (menor distância à borda do pilar primeiro, desempate por centroide)
+  const labelPairs = [];
+  for (let ci = 0; ci < validColumns.length; ci++) {
+    const col = validColumns[ci];
+    for (let li = 0; li < colLabelTexts.length; li++) {
+      const lt = colLabelTexts[li];
+      const boxD = pointToColumnBoxDist(lt.x, lt.y, col);
+      if (boxD <= maxLabelBoxDistCad) {
+        const centD = Math.hypot(lt.x - col.cx, lt.y - col.cy);
+        labelPairs.push({ ci, li, score: boxD + 0.05 * centD });
+      }
+    }
+  }
+  labelPairs.sort((a, b) => a.score - b.score);
+
+  const assignedLabelByCol = new Array(validColumns.length).fill(null);
+  const usedLabelIndices = new Set();
+  for (const pair of labelPairs) {
+    if (assignedLabelByCol[pair.ci] !== null || usedLabelIndices.has(pair.li)) continue;
+    assignedLabelByCol[pair.ci] = colLabelTexts[pair.li].text.replace(/\s+/g, '').toUpperCase();
+    usedLabelIndices.add(pair.li);
+  }
+
   const edgeTolCm = Number(options.edgeToleranceCm ?? 12); // tolerância "encostado" na borda da laje
-  const refD = Number(options.refD ?? 18); // altura útil de referência para buscar aberturas <= 6d
+  const effectiveH = metadata.slabH ?? options.defaultH ?? 20;
+  const refD = Number(options.refD ?? Math.max(effectiveH - 3.5, 10));
 
   const extractedColumns = validColumns.map((col, idx) => {
-    // Busca label mais próximo
-    let bestLabel = null;
-    let bestDist = maxLabelDistCad;
-    let bestIdx = -1;
-    colLabelTexts.forEach((lt, li) => {
-      if (usedLabelIndices.has(li)) return;
-      const d = Math.hypot(lt.x - col.cx, lt.y - col.cy);
-      if (d < bestDist) {
-        bestDist = d;
-        bestLabel = lt.text.replace(/\s+/g, '').toUpperCase();
-        bestIdx = li;
-      }
-    });
-    if (bestIdx >= 0) usedLabelIndices.add(bestIdx);
-    const name = bestLabel || `P${idx + 1}`;
+    const name = assignedLabelByCol[idx] || `P${idx + 1}`;
 
     // Dimensões em cm (arredondadas para 0.5 cm para evitar ruído 19.999)
     const bx = Math.round(col.cadBx * cadToCm * 2) / 2;
     const by = Math.round(col.cadBy * cadToCm * 2) / 2;
 
-    // Classificação Interno / Borda / Canto testando as 4 faces locais (+Y=N, -Y=S, +X=E, -X=W)
+    // Seleciona o polígono de laje associado a este pilar (suporta torres múltiplas)
+    let colSlabPoly = slabOuterPolygon;
+    if (slabOuterPolygons.length > 1) {
+      const containing = slabOuterPolygons.find(poly =>
+        pointInPolygon(col.cx, col.cy, poly) || pointToPolygonEdgeDist(col.cx, col.cy, poly) * cadToCm <= Math.max(bx, by)
+      );
+      if (containing) colSlabPoly = containing;
+    }
+
+    // Classificação Interno / Borda / Canto testando 3 pontos em cada uma das 4 faces locais (+Y=N, -Y=S, +X=E, -X=W)
     const cosA = Math.cos(col.angleRad);
     const sinA = Math.sin(col.angleRad);
     const hxCad = col.cadBx / 2;
     const hyCad = col.cadBy / 2;
-    const probeOffsetCad = Math.max(edgeTolCm / cadToCm, Math.min(col.cadBx, col.cadBy) * 0.45);
+    const probeOffsetCad = (edgeTolCm + 2.0) / cadToCm;
 
     function localToWorld(lx, ly) {
       return {
@@ -3560,44 +4170,71 @@ function analyzeEberickScene(scene, options = {}) {
       };
     }
 
+    const sampleFracs = [-0.28, 0, 0.28];
     const faceDefs = [
-      { id: 'N', mid: localToWorld(0, hyCad), probe: localToWorld(0, hyCad + probeOffsetCad) },
-      { id: 'S', mid: localToWorld(0, -hyCad), probe: localToWorld(0, -hyCad - probeOffsetCad) },
-      { id: 'E', mid: localToWorld(hxCad, 0), probe: localToWorld(hxCad + probeOffsetCad, 0) },
-      { id: 'W', mid: localToWorld(-hxCad, 0), probe: localToWorld(-hxCad - probeOffsetCad, 0) }
+      {
+        id: 'N',
+        samples: sampleFracs.map(f => ({
+          face: localToWorld(f * col.cadBx, hyCad),
+          probe: localToWorld(f * col.cadBx, hyCad + probeOffsetCad)
+        }))
+      },
+      {
+        id: 'S',
+        samples: sampleFracs.map(f => ({
+          face: localToWorld(f * col.cadBx, -hyCad),
+          probe: localToWorld(f * col.cadBx, -hyCad - probeOffsetCad)
+        }))
+      },
+      {
+        id: 'E',
+        samples: sampleFracs.map(f => ({
+          face: localToWorld(hxCad, f * col.cadBy),
+          probe: localToWorld(hxCad + probeOffsetCad, f * col.cadBy)
+        }))
+      },
+      {
+        id: 'W',
+        samples: sampleFracs.map(f => ({
+          face: localToWorld(-hxCad, f * col.cadBy),
+          probe: localToWorld(-hxCad - probeOffsetCad, f * col.cadBy)
+        }))
+      }
     ];
 
     const freeFaces = [];
+    const faceOutsideCounts = {};
     for (const f of faceDefs) {
       let isFree = false;
-      if (slabOuterPolygon) {
-        // Critério geométrico principal: se um passo para fora da face sai do polígono externo da laje
-        // (e a face está próxima da borda — encostada)
-        const outside = !pointInPolygon(f.probe.x, f.probe.y, slabOuterPolygon);
-        if (outside) {
-          // Confirma proximidade ao contorno externo ("encostado")
-          let minBorderDist = Infinity;
-          for (let k = 0; k < slabOuterPolygon.length; k++) {
-            const p1 = slabOuterPolygon[k];
-            const p2 = slabOuterPolygon[(k + 1) % slabOuterPolygon.length];
-            const dSeg = pointToSegmentDist(f.mid.x, f.mid.y, p1.x, p1.y, p2.x, p2.y);
-            if (dSeg < minBorderDist) minBorderDist = dSeg;
-          }
-          if (minBorderDist * cadToCm <= Math.max(edgeTolCm * 2.5, 35)) {
-            isFree = true;
+      let outCount = 0;
+      if (colSlabPoly) {
+        let minEdgeDistCm = Infinity;
+        for (const s of f.samples) {
+          if (!pointInPolygon(s.probe.x, s.probe.y, colSlabPoly)) {
+            outCount++;
+            const dCm = pointToPolygonEdgeDist(s.face.x, s.face.y, colSlabPoly) * cadToCm;
+            if (dCm < minEdgeDistCm) minEdgeDistCm = dCm;
           }
         }
+        // Face livre se pelo menos 2 de 3 sondas (ou ponto médio + encostado) saem do contorno externo da laje
+        const midOut = !pointInPolygon(f.samples[1].probe.x, f.samples[1].probe.y, colSlabPoly);
+        if ((outCount >= 2 || midOut) && minEdgeDistCm <= edgeTolCm + 4.0) {
+          isFree = true;
+        }
       } else if (borderSegments.length > 0) {
-        // Fallback se o contorno externo não for um polígono fechado: distância direta aos segmentos de borda
+        // Fallback quando o contorno externo não forma polígono fechado
+        const midPt = f.samples[1].face;
         let minBorderDist = Infinity;
         for (const s of borderSegments) {
-          const dSeg = pointToSegmentDist(f.mid.x, f.mid.y, s.x1, s.y1, s.x2, s.y2);
+          const dSeg = pointToSegmentDist(midPt.x, midPt.y, s.x1, s.y1, s.x2, s.y2);
           if (dSeg < minBorderDist) minBorderDist = dSeg;
         }
         if (minBorderDist * cadToCm <= edgeTolCm) {
           isFree = true;
+          outCount = 3;
         }
       }
+      faceOutsideCounts[f.id] = outCount;
       if (isFree) freeFaces.push(f.id);
     }
 
@@ -3608,8 +4245,16 @@ function analyzeEberickScene(scene, options = {}) {
       freeEdge = freeFaces[0];
     } else if (freeFaces.length >= 2) {
       position = 'Canto';
-      const ns = freeFaces.includes('N') ? 'N' : (freeFaces.includes('S') ? 'S' : 'N');
-      const ew = freeFaces.includes('E') ? 'E' : (freeFaces.includes('W') ? 'W' : 'E');
+      const hasN = freeFaces.includes('N');
+      const hasS = freeFaces.includes('S');
+      const hasE = freeFaces.includes('E');
+      const hasW = freeFaces.includes('W');
+      const ns = (hasN && hasS)
+        ? ((faceOutsideCounts.N >= faceOutsideCounts.S) ? 'N' : 'S')
+        : (hasN ? 'N' : (hasS ? 'S' : 'N'));
+      const ew = (hasE && hasW)
+        ? ((faceOutsideCounts.E >= faceOutsideCounts.W) ? 'E' : 'W')
+        : (hasE ? 'E' : (hasW ? 'W' : 'E'));
       freeEdge = ns + ew;
     }
 
@@ -3618,7 +4263,6 @@ function analyzeEberickScene(scene, options = {}) {
     const nearbyOpenings = [];
     for (let oi = 0; oi < openingPolygons.length; oi++) {
       const op = openingPolygons[oi];
-      // Converte vértices da abertura para o sistema local do pilar em cm
       const localPts = op.map(v => {
         const dx = v.x - col.cx;
         const dy = v.y - col.cy;
@@ -3627,28 +4271,28 @@ function analyzeEberickScene(scene, options = {}) {
           y: (-dx * sinA + dy * cosA) * cadToCm
         };
       });
-      // Distância mínima da abertura às faces do pilar
+      // Evita falso positivo se a abertura estiver exatamente sobre o centro do próprio pilar
+      const opCx = localPts.reduce((s, p) => s + p.x, 0) / localPts.length;
+      const opCy = localPts.reduce((s, p) => s + p.y, 0) / localPts.length;
+      if (Math.abs(opCx) < bx / 2 - 1 && Math.abs(opCy) < by / 2 - 1) continue;
+
+      // Distância mínima da abertura às faces do pilar (amostrando cada aresta em 5 pontos)
       let minDist = Infinity;
-      for (const lp of localPts) {
-        const dxFace = Math.max(0, Math.abs(lp.x) - bx / 2);
-        const dyFace = Math.max(0, Math.abs(lp.y) - by / 2);
-        const dFace = Math.hypot(dxFace, dyFace);
-        if (dFace < minDist) minDist = dFace;
-      }
-      // Também testa pontos médios das arestas da abertura
       for (let k = 0; k < localPts.length; k++) {
         const a = localPts[k], b = localPts[(k + 1) % localPts.length];
-        const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
-        const dxFace = Math.max(0, Math.abs(mx) - bx / 2);
-        const dyFace = Math.max(0, Math.abs(my) - by / 2);
-        const dFace = Math.hypot(dxFace, dyFace);
-        if (dFace < minDist) minDist = dFace;
+        for (let st = 0; st <= 4; st++) {
+          const frac = st / 4;
+          const px = a.x + (b.x - a.x) * frac;
+          const py = a.y + (b.y - a.y) * frac;
+          const dxFace = Math.max(0, Math.abs(px) - bx / 2);
+          const dyFace = Math.max(0, Math.abs(py) - by / 2);
+          const dFace = Math.hypot(dxFace, dyFace);
+          if (dFace < minDist) minDist = dFace;
+        }
       }
 
-      if (minDist <= 6 * refD && minDist > 0.5) {
-        // Calcula cunha angular mínima contendo todos os vértices da abertura vistos de (0,0)
+      if (minDist <= 6 * refD) {
         const angles = localPts.map(p => Math.atan2(p.y, p.x));
-        // Encontra maior gap circular para obter o menor arco envolvente
         const sorted = angles.map(a => ((a % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)).sort((a, b) => a - b);
         let maxGap = -1, maxGapIdx = 0;
         for (let k = 0; k < sorted.length; k++) {
@@ -3691,7 +4335,7 @@ function analyzeEberickScene(scene, options = {}) {
       cy: col.cy,
       vertices: col.vertices,
       hasCapital,
-      hCap: hasCapital ? 30 : 20,
+      hCap: hasCapital ? Math.max(effectiveH + 10, 30) : effectiveH,
       lCap,
       openingWedges,
       nearbyOpenings,
@@ -3704,7 +4348,9 @@ function analyzeEberickScene(scene, options = {}) {
   return {
     columns: extractedColumns,
     embeddedLoads,
+    metadata,
     slabOuterPolygon,
+    slabOuterPolygons,
     borderSegments,
     openingPolygons,
     capitalPolygons,
@@ -4158,7 +4804,6 @@ function generatePunchingXlsx(items, globalCfg = {}) {
     'Pilar', 'Posição', 'Borda', 'bx (cm)', 'by (cm)', 'd (cm)',
     'Capitel', 'Δu Abert (cm)',
     `FSd (${fUnit})`, `MSd,x (${mUnit})`, `MSd,y (${mUnit})`,
-    ...(prestress ? ['Cabos', `Vp,d (${fUnit})`, `τPd (${sUnit})`] : []),
     'Neg. X (múlt.10)', 'Neg. Y (múlt.10)', 'ρ (%)',
     'uC (cm)', `τSd,C (${sUnit})`, `τRd2 (${sUnit})`,
     'uC\' (cm)', 'Kx', 'WpX (cm²)', 'Ky', 'WpY (cm²)', `τSd,ef (${sUnit})`, `τRd1 (${sUnit})`,
@@ -4174,7 +4819,7 @@ function generatePunchingXlsx(items, globalCfg = {}) {
     `cobr = ${globalCfg.cobr ?? 2.5} cm`,
     `fck = ${globalCfg.fck ?? 35} MPa`,
     prestress
-      ? `PROTENSÃO ATIVA: σcp,x=${sigmaCpX.toFixed(2)} | σcp,y=${sigmaCpY.toFixed(2)} | σcp=${sigmaCpAvg.toFixed(2)} MPa (+${(0.10 * sigmaCpAvg).toFixed(2)} MPa) | γp=${globalCfg.gammaP ?? 0.90} | P∞=${globalCfg.pInfCable ?? 110} kN | α=${globalCfg.alphaCableDeg ?? 5}°`
+      ? `PROTENSÃO ATIVA: σcp,x=${sigmaCpX.toFixed(2)} MPa | σcp,y=${sigmaCpY.toFixed(2)} MPa | σcp=${sigmaCpAvg.toFixed(2)} MPa (+${(0.10 * sigmaCpAvg).toFixed(2)} MPa em τRd1/τRd3)`
       : 'PROTENSÃO: Não considerada (laje armada convencional)'
   ].join('  |  ');
 
@@ -4212,11 +4857,6 @@ function generatePunchingXlsx(items, globalCfg = {}) {
       { v: Number((res.FSd / fDiv).toFixed(2)), s: 3 },
       { v: Number((res.MSdx / mDiv).toFixed(2)), s: 3 },
       { v: Number((res.MSdy / mDiv).toFixed(2)), s: 3 },
-      ...(prestress ? [
-        { v: res.nCables, s: 4 },
-        { v: Number((res.Vp_kN / fDiv).toFixed(2)), s: 3 },
-        { v: cvS(res.tauPd), s: 3 }
-      ] : []),
       { v: `Ø${res.phiNegX} c/${res.sNegX}`, s: 0 },
       { v: `Ø${res.phiNegY} c/${res.sNegY}`, s: 0 },
       { v: Number(res.rho.toFixed(3)), s: 10 },
@@ -4250,7 +4890,7 @@ function generatePunchingXlsx(items, globalCfg = {}) {
     ]);
   }
 
-  // Linha de total na Aba 1 (índices dinâmicos compatíveis com ou sem protensão)
+  // Linha de total na Aba 1
   const totRow = new Array(headers1.length).fill({ v: '', s: 8 });
   totRow[0] = { v: 'TOTAL', s: 8 };
   totRow[1] = { v: `${items.length} pilares`, s: 8 };
@@ -4321,7 +4961,7 @@ function generatePunchingXlsx(items, globalCfg = {}) {
     ['19.5.3.1', 'Esmagamento da biela (Contorno C)', 'τRd2 = 0,27 · (1 - fck/250) · fcd'],
     ['19.5.3.2', 'Resistência sem armadura (Contorno C\')', 'τRd1 = 0,13 · ξ · (100 · ρ · fck)^(1/3) + 0,10 · σcp, com ξ = min(2,0; 1 + √(20/d))'],
     ['19.5.3.3', 'Resistência com estribos CA-50 (Contorno C\')', 'τRd3 = 0,10 · ξ · (100 · ρ · fck)^(1/3) + 1,5 · (Asw · fywd)/(u · sr) + 0,10 · σcp'],
-    ['19.5.2.6', 'Efeito da Protensão (Compressão + Cabos Inclinados)', 'σcp = (σcp,x + σcp,y)/2 (+0,10·σcp em τRd1/τRd3); Vp,d = γp·ΣP∞·sen(α) → τPd = Vp,d/(u·d); τSd,ef = max(0; τSd − τPd)'],
+    ['19.5.3.2 / 19.5.3.3', 'Efeito da Protensão (Compressão Média σcp)', 'σcp = (σcp,x + σcp,y) / 2 → acréscimo de +0,10 · σcp em τRd1 e τRd3'],
     ['19.5.3.3 (2023)', 'Tensão limite fywd p/ estribos CA-50', '250 MPa (h ≤ 15 cm) até 435 MPa (h ≥ 35 cm), interpolação linear'],
     ['19.5.3.3', 'Armadura mínima obrigatória (50%)', 'Parcela da armadura deve equilibrar no mínimo 50% de τSd,ef'],
     ['19.5.3.5', 'Disposição radial e contorno externo C\'\'', 's0 ≤ 0,5d; sr ≤ 0,75d; mínimo 3 camadas; C\'\' a se = 2d da última camada'],
@@ -4333,7 +4973,6 @@ function generatePunchingXlsx(items, globalCfg = {}) {
 
   const colWidths1 = [
     9, 10, 8, 9, 9, 8, 16, 12, 11, 11, 11,
-    ...(prestress ? [8, 11, 10] : []),
     14, 14, 9, 10, 11, 11, 10, 8, 12, 8, 12, 12, 11, 11, 8, 8, 13, 12, 9, 10, 12, 11, 9, 11, 11, 12, 11, 26, 12, 14
   ];
 
@@ -4874,15 +5513,10 @@ const state = {
     includeMomentAtC: false,
     applyMinMoment: false,
     capRho02: true,
-    // Protensão na laje (ABNT NBR 6118:2023 + Emenda 1:2026 itens 19.5.2.6, 19.5.3.2, 19.5.3.3)
+    // Protensão na laje (ABNT NBR 6118:2023 itens 19.5.3.2 / 19.5.3.3 — compressão média σcp)
     prestressActive: false,
     sigmaCpX: 1.5,
-    sigmaCpY: 1.5,
-    gammaP: 0.90,
-    pInfCable: 110,
-    alphaCableDeg: 5.0,
-    defaultCables: 4,
-    applyVpAtCpp: false
+    sigmaCpY: 1.5
   },
   loadedFileName: 'Exemplo Tipo 1 (esc 1:75)',
   sidebarOpen: true,
@@ -4976,17 +5610,10 @@ const BASE_SHEET_COLS = [
   { key: '_del',      label: '',             group: 'res',  editable: false, type: 'del',    width: 28 }
 ];
 
-const PRESTRESS_COLS = [
-  { key: 'nCables', label: 'Cabos',                       group: 'prot', editable: true,  type: 'int',   width: 58 },
-  { key: 'Vp',      label: () => `Vp,d (${fUnit()})`,     group: 'prot', editable: true,  type: 'force', width: 76, dec: 1 },
-  { key: 'tauPd',   label: () => `τPd (${sUnit()})`,      group: 'prot', editable: false, type: 'calc',  width: 76, dec: 2 }
-];
-
 const GROUP_META = {
   id:   { label: 'Identificação',                           cls: 'grp-id' },
   geom: { label: 'Geometria (DWG)',                         cls: 'grp-geom' },
   load: { label: 'Esforços (ELU)',                          cls: 'grp-load' },
-  prot: { label: 'Protensão (19.5.2.6)',                    cls: 'grp-prot' },
   neg:  { label: 'Arm. Negativa (×10cm)',                   cls: 'grp-neg' },
   c:    { label: 'Contorno C',                              cls: 'grp-c' },
   cp:   { label: 'Contorno C\' (2d)',                       cls: 'grp-cp' },
@@ -4996,13 +5623,7 @@ const GROUP_META = {
 };
 
 function getActiveCols() {
-  if (!state.globalCfg.prestressActive) return BASE_SHEET_COLS;
-  const idxAfterLoad = BASE_SHEET_COLS.findIndex(c => c.key === 'MSdy') + 1;
-  return [
-    ...BASE_SHEET_COLS.slice(0, idxAfterLoad),
-    ...PRESTRESS_COLS,
-    ...BASE_SHEET_COLS.slice(idxAfterLoad)
-  ];
+  return BASE_SHEET_COLS;
 }
 
 function fUnit() { return state.globalCfg.unitSystem === 'kN' ? 'kN' : 'tf'; }
@@ -5146,7 +5767,12 @@ async function handleFileUpload(file) {
     try {
       showToast(`Lendo arquivo .${ext.toUpperCase()} "${file.name}"...`);
       const buf = await file.arrayBuffer();
-      const txt = new TextDecoder('latin1').decode(buf);
+      let txt;
+      try {
+        txt = new TextDecoder('utf-8', { fatal: true }).decode(buf);
+      } catch {
+        txt = new TextDecoder('latin1').decode(buf);
+      }
       const scene = parseDxfText(txt);
       applyCadScene(scene, file.name, false);
     } catch (err) {
@@ -5188,27 +5814,63 @@ function applyCadScene(scene, fileName, useSampleLoads = false) {
     cadToCmOverride: null,
     edgeToleranceCm: 12
   };
-  reanalyzeCadScene(useSampleLoads, fileName);
+  reanalyzeCadScene(useSampleLoads, fileName, false);
   fitCadView();
 }
 
-function reanalyzeCadScene(useSampleLoads = false, fileName = '') {
+function reanalyzeCadScene(useSampleLoads = false, fileName = '', preservePrevious = true) {
   if (!state.cadScene) return;
-  const refD = Math.max(state.globalCfg.h - state.globalCfg.cobr - 1.0, 10);
-  const analysis = analyzeEberickScene(state.cadScene, {
+  const refD0 = Math.max(state.globalCfg.h - state.globalCfg.cobr - 1.0, 10);
+  let analysis = analyzeEberickScene(state.cadScene, {
     ...state.cadOptions,
-    refD
+    defaultH: state.globalCfg.h,
+    refD: refD0
   });
+
+  // Ao abrir um arquivo novo (não exemplo), aplica automaticamente metadados extraídos do CAD (pavimento, h da laje, fck)
+  const meta = analysis.metadata || {};
+  const metaNotes = [];
+  if (!useSampleLoads && !preservePrevious) {
+    if (meta.floorName) {
+      state.globalCfg.floorName = meta.floorName;
+      const elFloor = document.getElementById('cfgFloor');
+      if (elFloor) elFloor.value = meta.floorName;
+    }
+    if (meta.fck && meta.fck >= 20 && meta.fck <= 90) {
+      state.globalCfg.fck = meta.fck;
+      const elFck = document.getElementById('cfgFck');
+      if (elFck) elFck.value = meta.fck;
+      metaNotes.push(`fck=${meta.fck} MPa`);
+    }
+    if (meta.slabH && meta.slabH >= 10 && meta.slabH <= 60) {
+      state.globalCfg.h = meta.slabH;
+      const elH = document.getElementById('cfgH');
+      if (elH) elH.value = meta.slabH;
+      metaNotes.push(`h=${meta.slabH} cm`);
+      // Recalcula aberturas próximas com o d efetivo extraído da laje (a <= 6d)
+      const refDNew = Math.max(meta.slabH - state.globalCfg.cobr - 1.0, 10);
+      if (Math.abs(refDNew - refD0) > 0.1) {
+        analysis = analyzeEberickScene(state.cadScene, {
+          ...state.cadOptions,
+          defaultH: meta.slabH,
+          refD: refDNew
+        });
+      }
+    }
+  }
+
   state.cadAnalysis = analysis;
 
-  // Preserva esforços/armaduras já digitados para pilares com mesmo nome
-  const prevByName = new Map(state.columns.map(c => [c.name.toUpperCase(), c]));
+  // Preserva esforços/armaduras editados SOMENTE ao reprocessar o mesmo arquivo (camadas/escala)
+  const prevByName = preservePrevious
+    ? new Map(state.columns.map(c => [c.name.toUpperCase(), c]))
+    : new Map();
   const embedded = analysis.embeddedLoads || {};
   let embeddedMatched = 0;
 
   state.columns = analysis.columns.map(c => {
     const keyUp = c.name.toUpperCase();
-    const prev = !useSampleLoads ? prevByName.get(keyUp) : null;
+    const prev = (!useSampleLoads && preservePrevious) ? prevByName.get(keyUp) : null;
     const emb = !useSampleLoads ? embedded[keyUp] : null;
     if (emb) embeddedMatched++;
     const preset = useSampleLoads ? (SAMPLE_LOADS_BY_NAME[c.name] || { FSd: 320, MSdx: 30, MSdy: 35 }) : null;
@@ -5218,23 +5880,21 @@ function reanalyzeCadScene(useSampleLoads = false, fileName = '') {
       cobr: preset?.cobr ?? prev?.cobr ?? state.globalCfg.cobr,
       dOverride: preset?.dOverride ?? prev?.dOverride ?? 0,
       fck: preset?.fck ?? prev?.fck ?? state.globalCfg.fck,
-      FSd: preset?.FSd ?? emb?.FSd ?? prev?.FSd ?? 350,
-      MSdx: preset?.MSdx ?? emb?.MSdx ?? prev?.MSdx ?? 30,
-      MSdy: preset?.MSdy ?? emb?.MSdy ?? prev?.MSdy ?? 30,
+      FSd: preset?.FSd ?? emb?.FSd ?? prev?.FSd ?? 0,
+      MSdx: preset?.MSdx ?? emb?.MSdx ?? prev?.MSdx ?? 0,
+      MSdy: preset?.MSdy ?? emb?.MSdy ?? prev?.MSdy ?? 0,
       phiNegX: preset?.phiNegX ?? prev?.phiNegX ?? 10.0,
       sNegX: preset?.sNegX ?? prev?.sNegX ?? 10,
       phiNegY: preset?.phiNegY ?? prev?.phiNegY ?? 10.0,
       sNegY: preset?.sNegY ?? prev?.sNegY ?? 10,
-      rhoXOverride: preset?.rhoXOverride ?? prev?.rhoXOverride ?? 0,
-      rhoYOverride: preset?.rhoYOverride ?? prev?.rhoYOverride ?? 0,
+      rhoXOverride: preset?.rhoXOverride ?? (emb?.rhoX > 0 ? emb.rhoX : (prev?.rhoXOverride ?? 0)),
+      rhoYOverride: preset?.rhoYOverride ?? (emb?.rhoY > 0 ? emb.rhoY : (prev?.rhoYOverride ?? 0)),
       phiSwOverride: preset?.phiSwOverride ?? prev?.phiSwOverride ?? 0,
       nRamosOverride: preset?.nRamosOverride ?? prev?.nRamosOverride ?? 0,
       hasCapital: preset?.hasCapital ?? prev?.hasCapital ?? c.hasCapital,
-      hCap: preset?.hCap ?? prev?.hCap ?? (c.hasCapital ? 30 : state.globalCfg.h + 10),
+      hCap: preset?.hCap ?? prev?.hCap ?? (c.hasCapital ? Math.max(state.globalCfg.h + 10, 30) : state.globalCfg.h + 10),
       lCap: preset?.lCap ?? prev?.lCap ?? (c.lCap || 45),
-      deltaUAbert: prev?.deltaUAbert ?? 0,
-      nCables: prev?.nCables,
-      VpOverride: prev?.VpOverride ?? 0
+      deltaUAbert: prev?.deltaUAbert ?? 0
     };
   });
 
@@ -5246,10 +5906,11 @@ function reanalyzeCadScene(useSampleLoads = false, fileName = '') {
   const nBorda = state.columns.filter(c => c.position === 'Borda').length;
   const nCanto = state.columns.filter(c => c.position === 'Canto').length;
   const nInt = state.columns.filter(c => c.position === 'Interno').length;
+  const metaTxt = metaNotes.length > 0 ? ` · ${metaNotes.join(', ')}` : '';
   const embNote = embeddedMatched > 0 ? ` · ${embeddedMatched} esforços lidos da tabela CAD` : '';
   showToast(
-    `${label}${state.columns.length} pilares lidos (${nInt} int., ${nBorda} borda, ${nCanto} canto) · Escala ${analysis.scaleInfo.modeLabel}${embNote}`,
-    4500
+    `${label}${state.columns.length} pilares lidos (${nInt} int., ${nBorda} borda, ${nCanto} canto) · Escala ${analysis.scaleInfo.modeLabel}${metaTxt}${embNote}`,
+    5000
   );
 }
 
@@ -5320,9 +5981,11 @@ function drawCadCanvas() {
   const borderSet = new Set(used.borderLayers || []);
   const openingSet = new Set(used.openingLayers || []);
 
-  // 1) Fundo sutil da laje (se polígono externo fechado)
-  if (state.cadAnalysis?.slabOuterPolygon) {
-    const poly = state.cadAnalysis.slabOuterPolygon;
+  // 1) Fundo sutil da(s) laje(s) (polígonos externos fechados)
+  const slabPolys = state.cadAnalysis?.slabOuterPolygons?.length
+    ? state.cadAnalysis.slabOuterPolygons
+    : (state.cadAnalysis?.slabOuterPolygon ? [state.cadAnalysis.slabOuterPolygon] : []);
+  for (const poly of slabPolys) {
     ctx.beginPath();
     poly.forEach((p, idx) => {
       const s = worldToScreen(p.x, p.y);
@@ -5330,7 +5993,7 @@ function drawCadCanvas() {
       else ctx.lineTo(s.x, s.y);
     });
     ctx.closePath();
-    ctx.fillStyle = isLight ? 'rgba(226, 232, 240, 0.35)' : 'rgba(30, 41, 59, 0.25)';
+    ctx.fillStyle = isLight ? 'rgba(226, 232, 240, 0.35)' : 'rgba(30, 41, 59, 0.28)';
     ctx.fill();
   }
 
@@ -5630,9 +6293,6 @@ function getCellDisplayValue(col, res, colDef) {
     case 'FSd': return fmt(res.FSd / fDiv(), 2);
     case 'MSdx': return fmt(res.MSdx / mDiv(), 2);
     case 'MSdy': return fmt(res.MSdy / mDiv(), 2);
-    case 'nCables': return String(res.nCables);
-    case 'Vp': return fmt(res.Vp_kN / fDiv(), 1);
-    case 'tauPd': return fmtStress(res.tauPd);
     case 'phiNegX': return `Ø${res.phiNegX}`;
     case 'sNegX': return `c/${res.sNegX}`;
     case 'phiNegY': return `Ø${res.phiNegY}`;
@@ -5676,15 +6336,7 @@ function getFormulaBarText(rowIdx, colKey) {
   const protTxt = res.prestressActive && res.sigmaCp > 0
     ? ` + 0,10·σcp (${fmtStress(res.sigmaCpGain)})`
     : '';
-  const tauPdTxt = res.prestressActive && res.tauPd > 0
-    ? ` − τPd (${fmtStress(res.tauPd)})`
-    : '';
   const map = {
-    nCables: `= ${res.nCables} cordoalhas inclinadas cruzando C' (P∞=${fmt(state.globalCfg.pInfCable, 0)} kN · α=${fmt(state.globalCfg.alphaCableDeg, 1)}° · γp=${fmt(state.globalCfg.gammaP, 2)})`,
-    Vp: col.VpOverride > 0
-      ? `= Vp,d manual = ${fmt(res.Vp_kN / fDiv(), 1)} ${fUnit()}  [Digite 0 para voltar ao cálculo automático γp·n·P∞·sen(α)]`
-      : `= γp · n · P∞ · sen(α) = ${fmt(state.globalCfg.gammaP, 2)} × ${res.nCables} × ${fmt(state.globalCfg.pInfCable, 1)} × sen(${fmt(state.globalCfg.alphaCableDeg, 1)}°) = ${fmt(res.Vp_kN / fDiv(), 2)} ${fUnit()}`,
-    tauPd: `= Vp,d / (uC' · d) = ${fmtStress(res.tauPd)} ${su}  [NBR 6118:2023 19.5.2.6]`,
     rho: `= √(ρx · ρy) = √(${fmt(res.rhoX, 4)}% × ${fmt(res.rhoY, 4)}%) = ${fmt(res.rho, 4)}%  [Negativa: X Ø${res.phiNegX} c/${res.sNegX} | Y Ø${res.phiNegY} c/${res.sNegY}]`,
     uC: `= Perímetro contorno C (${res.position}) = ${fmt(res.uC, 2)} cm`,
     tauSdC: `= FSd / (uC · d) = ${fmtStress(res.tauSdC)} ${su}  (≤ τRd2 = ${fmtStress(res.tauRd2)} ${su})`,
@@ -5694,7 +6346,7 @@ function getFormulaBarText(rowIdx, colKey) {
     Ky: `= Tabela 19.2 NBR 6118 (${res.position}) → Ky = ${fmt(res.Ky, 3)}`,
     WpX: `= ∫ |x - xG| dl sobre contorno C' = ${fmt(res.WpX, 2)} cm²`,
     WpY: `= ∫ |y - yG| dl sobre contorno C' = ${fmt(res.WpY, 2)} cm²`,
-    tauSdEf: `= FSd/(uC'·d) + Kx·MSdx/(WpX·d) + Ky·MSdy/(WpY·d)${tauPdTxt} = ${fmtStress(res.tauFCp)} + ${fmtStress(res.tauMxCp)} + ${fmtStress(res.tauMyCp)}${tauPdTxt} = ${fmtStress(res.tauSdEf)} ${su}`,
+    tauSdEf: `= FSd/(uC'·d) + Kx·MSdx/(WpX·d) + Ky·MSdy/(WpY·d) = ${fmtStress(res.tauFCp)} + ${fmtStress(res.tauMxCp)} + ${fmtStress(res.tauMyCp)} = ${fmtStress(res.tauSdEf)} ${su}`,
     tauRd1: `= 0,13 · ξ · (100·ρ·fck)^(1/3)${protTxt} = ${fmtStress(res.tauRd1 - res.sigmaCpGain)}${protTxt} = ${fmtStress(res.tauRd1)} ${su}  [NBR 6118:2023 19.5.3.2]`,
     fywd: `= Regra NBR 6118:2023 Estribos CA-50 (h=${res.effH} cm): 250 + 185×(${res.effH}-15)/20 = ${fmt(res.fywd, 2)} MPa`,
     aswObrig: `= Mín. 50% de τSd,ef: (0,5 × ${fmt(res.tauSdEf, 2)} × ${fmt(res.uCp, 2)} × ${res.sr}) / (1,5 × ${fmt(res.fywd, 2)}) = ${fmt(res.aswObrig, 2)} cm²/contorno`,
@@ -5702,7 +6354,7 @@ function getFormulaBarText(rowIdx, colKey) {
     aswAdot: `= ${res.nRamosDet} ramos × Área(Ø${res.phiSw} CA-50) = ${fmt(res.aswAdot, 2)} cm²/contorno`,
     tauRd3: `= 0,10·ξ·(100·ρ·fck)^(1/3)${protTxt} + 1,5·(Asw·fywd)/(uC'·sr) = ${fmtStress(res.tauC3)} + ${fmtStress(res.tauRd3 - res.tauC3)} = ${fmtStress(res.tauRd3)} ${su}`,
     distCpp: `= s0 + (n - 1)·sr + 2d = ${res.s0} + (${res.nCamadas}-1)×${res.sr} + ${res.se} = ${fmt(res.distCpp, 1)} cm`,
-    tauSdCpp: `= Tensão no contorno externo C'' (u=${fmt(res.uCpp, 1)} cm${res.tauPdCpp > 0 ? `, −τPd=${fmtStress(res.tauPdCpp)}` : ''}) = ${fmtStress(res.tauSdCpp)} ${su} ≤ τRd1 (${fmtStress(res.tauRd1)} ${su})`,
+    tauSdCpp: `= Tensão no contorno externo C'' (u=${fmt(res.uCpp, 1)} cm) = ${fmtStress(res.tauSdCpp)} ${su} ≤ τRd1 (${fmtStress(res.tauRd1)} ${su})`,
     asCcpNec: `= FSd / fyd = ${fmt(res.FSd, 2)} / 43,48 = ${fmt(res.asCcpNec, 2)} cm²  (Sugestão: ${res.ccpBarsTotal} Ø${res.ccpDiam} = ${fmt(res.asCcpAdot, 2)} cm²)`
   };
   if (map[colKey]) return map[colKey];
@@ -5812,8 +6464,6 @@ function renderSpreadsheet() {
         else if (cDef.key === 'FSd') valStr = fmt(col.FSd / fDiv(), 2);
         else if (cDef.key === 'MSdx') valStr = fmt(col.MSdx / mDiv(), 2);
         else if (cDef.key === 'MSdy') valStr = fmt(col.MSdy / mDiv(), 2);
-        else if (cDef.key === 'nCables') valStr = String(res.nCables);
-        else if (cDef.key === 'Vp') valStr = fmt(res.Vp_kN / fDiv(), 1);
         else if (cDef.key === 'nRamosDet') valStr = res.needsReinf ? String(res.nRamosDet) : '-';
         else valStr = fmt(col[cDef.key], cDef.dec ?? 1);
         inner = `<input class="cell-editor" type="text" value="${valStr}" data-row="${rIdx}" data-key="${cDef.key}"/>`;
@@ -5829,7 +6479,6 @@ function renderSpreadsheet() {
         let vCls = '';
         if (cDef.key === 'tauSdC') vCls = res.bielaOk ? 'val-ok' : 'val-danger';
         else if (cDef.key === 'tauSdEf') vCls = res.needsReinf ? 'val-blue' : 'val-ok';
-        else if (cDef.key === 'tauPd' && res.tauPd > 0) vCls = 'val-ok';
         else if (cDef.key === 'tauRd3' && res.needsReinf) vCls = res.tauRd3Ok ? 'val-ok' : 'val-danger';
         else if (cDef.key === 'tauSdCpp' && res.needsReinf) vCls = res.cppOk ? 'val-ok' : 'val-danger';
         inner = `<span class="${vCls}">${getCellDisplayValue(col, res, cDef)}</span>`;
@@ -5948,14 +6597,11 @@ function renderInspector() {
 
     ${res.prestressActive ? `
     <div class="memorial-section" style="border-color:#5eead4">
-      <div class="memorial-section-head" style="background:#f0fdfa;color:#115e59"><span>Protensão na Laje — NBR 6118:2023 (19.5.2.6 / 19.5.3.2)</span><span>${res.sigmaCpWarn ? '⚠ σcp > 0,20·fcd' : 'Ativa'}</span></div>
+      <div class="memorial-section-head" style="background:#f0fdfa;color:#115e59"><span>Protensão na Laje — NBR 6118:2023 (19.5.3.2 / 19.5.3.3)</span><span>${res.sigmaCpWarn ? '⚠ σcp > 0,20·fcd' : 'Ativa'}</span></div>
       <div class="memorial-grid">
         <div class="mem-kv"><span class="mem-k">σcp,x / σcp,y</span><span class="mem-v">${fmt(res.sigmaCpX, 2)} / ${fmt(res.sigmaCpY, 2)} MPa</span></div>
         <div class="mem-kv"><span class="mem-k">σcp média</span><span class="mem-v ${res.sigmaCpWarn ? 'err' : 'ok'}">${fmt(res.sigmaCp, 2)} MPa</span></div>
         <div class="mem-kv"><span class="mem-k">Ganho +0,10·σcp</span><span class="mem-v ok">+${fmtStress(res.sigmaCpGain)} ${sUnit()}</span></div>
-        <div class="mem-kv"><span class="mem-k">Cabos / Vp,d</span><span class="mem-v">${res.nCables} · ${fmt(res.Vp_kN / fDiv(), 1)} ${fUnit()}</span></div>
-        <div class="mem-kv"><span class="mem-k">Alívio τPd (C')</span><span class="mem-v ok">−${fmtStress(res.tauPd)} ${sUnit()}</span></div>
-        <div class="mem-kv"><span class="mem-k">τSd → τSd,ef</span><span class="mem-v">${fmtStress(res.tauSdCp)} → ${fmtStress(res.tauSdEf)}</span></div>
       </div>
     </div>` : ''}
 
@@ -5980,12 +6626,9 @@ function renderInspector() {
         <div class="mem-kv"><span class="mem-k">Wp1 (cm²)</span><span class="mem-v">${fmt(res.WpX, 2)}</span></div>
         <div class="mem-kv"><span class="mem-k">K2 (Y)</span><span class="mem-v">${fmt(res.Ky, 3)}</span></div>
         <div class="mem-kv"><span class="mem-k">Wp2 (cm²)</span><span class="mem-v">${fmt(res.WpY, 2)}</span></div>
-        ${res.prestressActive ? `
-        <div class="mem-kv"><span class="mem-k">τSd bruto / −τPd</span><span class="mem-v">${fmtStress(res.tauSdCp)} / −${fmtStress(res.tauPd)}</span></div>
-        <div class="mem-kv"><span class="mem-k">τSd,ef (${sUnit()})</span><span class="mem-v ${res.needsReinf ? 'warn' : 'ok'}">${fmtStress(res.tauSdEf)}</span></div>` : `
         <div class="mem-kv"><span class="mem-k">τSd_ef (${sUnit()})</span><span class="mem-v ${res.needsReinf ? 'warn' : 'ok'}">${fmtStress(res.tauSdEf)}</span></div>
-        <div class="mem-kv"><span class="mem-k">ξ (≤ 2,00)</span><span class="mem-v">${fmt(res.xi, 2)}</span></div>`}
-        ${res.prestressActive ? `<div class="mem-kv"><span class="mem-k">ξ (≤ 2,00)</span><span class="mem-v">${fmt(res.xi, 2)}</span></div><div class="mem-kv"><span class="mem-k">+0,10·σcp (${sUnit()})</span><span class="mem-v ok">+${fmtStress(res.sigmaCpGain)}</span></div>` : ''}
+        <div class="mem-kv"><span class="mem-k">ξ (≤ 2,00)</span><span class="mem-v">${fmt(res.xi, 2)}</span></div>
+        ${res.prestressActive ? `<div class="mem-kv"><span class="mem-k">+0,10·σcp (${sUnit()})</span><span class="mem-v ok">+${fmtStress(res.sigmaCpGain)}</span></div>` : ''}
         <div class="mem-kv"><span class="mem-k">ρx / ρy (%)</span><span class="mem-v">${fmt(res.rhoX, 4)} / ${fmt(res.rhoY, 4)}</span></div>
         <div class="mem-kv"><span class="mem-k">ρ (%)</span><span class="mem-v">${fmt(res.rho, 4)}%</span></div>
         <div class="mem-kv"><span class="mem-k">fck (MPa)</span><span class="mem-v">${res.fck}</span></div>
@@ -6071,7 +6714,7 @@ function copyMemorialText(col, res) {
     `Seção: ${res.bx}x${res.by} cm | Laje padrão: h=${res.h} cm | d=${res.d} cm | fck=${res.fck} MPa`,
     `Armadura Negativa (×10 cm): X = Ø${res.phiNegX} c/${res.sNegX} | Y = Ø${res.phiNegY} c/${res.sNegY} | ρ = ${fmt(res.rho, 4)}%`,
     ...(res.prestressActive ? [
-      `Protensão na Laje (19.5.2.6 / 19.5.3.2): σcp,x=${fmt(res.sigmaCpX, 2)} | σcp,y=${fmt(res.sigmaCpY, 2)} | σcp=${fmt(res.sigmaCp, 2)} MPa (+0,10·σcp=+${fmt(res.sigmaCpGain, 2)} MPa) | ${res.nCables} cabos → Vp,d=${fmt(res.Vp_kN, 2)} kN → τPd=${fmt(res.tauPd, 2)} MPa`
+      `Protensão na Laje (19.5.3.2 / 19.5.3.3): σcp,x=${fmt(res.sigmaCpX, 2)} MPa | σcp,y=${fmt(res.sigmaCpY, 2)} MPa | σcp=${fmt(res.sigmaCp, 2)} MPa (+0,10·σcp=+${fmt(res.sigmaCpGain, 2)} MPa em τRd1/τRd3)`
     ] : []),
     ``,
     `1. CONTORNO C (Esmagamento da Biela):`,
@@ -6080,7 +6723,7 @@ function copyMemorialText(col, res) {
     ``,
     `2. CONTORNO C' (2d):`,
     `   u = ${fmt(res.uCp, 2)} cm | K1 = ${fmt(res.Kx, 3)} | Wp1 = ${fmt(res.WpX, 2)} cm² | K2 = ${fmt(res.Ky, 3)} | Wp2 = ${fmt(res.WpY, 2)} cm²`,
-    `   τSd bruto = ${fmt(res.tauSdCp, 2)} MPa${res.prestressActive ? ` | τPd = −${fmt(res.tauPd, 2)} MPa` : ''} | τSd_ef = ${fmt(res.tauSdEf, 2)} MPa | ξ = ${fmt(res.xi, 2)} | τRd1 = ${fmt(res.tauRd1, 2)} MPa`,
+    `   τSd_ef = ${fmt(res.tauSdEf, 2)} MPa | ξ = ${fmt(res.xi, 2)} | τRd1 = ${fmt(res.tauRd1, 2)} MPa`,
     res.needsReinf ? [
       ``,
       `3. ARMADURA DE PUNÇÃO — ESTRIBOS CA-50 (RADIAL):`,
@@ -6403,13 +7046,6 @@ function commitCellEdit(rIdx, key, rawVal) {
   } else if (key === 'nRamosDet') {
     const v = parsePtNumber(rawVal);
     col.nRamosOverride = (Number.isFinite(v) && v > 0) ? Math.round(v) : 0;
-  } else if (key === 'nCables') {
-    const v = parsePtNumber(rawVal);
-    col.nCables = (Number.isFinite(v) && v >= 0) ? Math.round(v) : undefined;
-    col.VpOverride = 0; // volta a calcular Vp,d automaticamente pelos cabos
-  } else if (key === 'Vp') {
-    const v = parsePtNumber(rawVal);
-    col.VpOverride = (Number.isFinite(v) && v > 0) ? v * fDiv() : 0;
   } else if (key === 'd') {
     const v = parsePtNumber(rawVal);
     col.dOverride = (Number.isFinite(v) && v >= 5) ? v : 0;
@@ -6439,7 +7075,7 @@ function handleExcelCopy(e) {
   }
   const cols = getActiveCols();
   const sr = state.selectionRange;
-  let r0, c0, r1, c1;
+  let r0, r1, c0, c1;
   if (sr) {
     r0 = Math.min(sr.r0, sr.r1); r1 = Math.max(sr.r0, sr.r1);
     c0 = Math.min(sr.c0, sr.c1); c1 = Math.max(sr.c0, sr.c1);
@@ -6527,12 +7163,6 @@ function commitCellEditSilent(rIdx, key, rawVal) {
   } else if (key === 'MSdx' || key === 'MSdy') {
     const v = parsePtNumber(rawVal);
     if (Number.isFinite(v)) col[key] = v * mDiv();
-  } else if (key === 'nCables') {
-    const v = parsePtNumber(rawVal);
-    if (Number.isFinite(v) && v >= 0) { col.nCables = Math.round(v); col.VpOverride = 0; }
-  } else if (key === 'Vp') {
-    const v = parsePtNumber(rawVal);
-    if (Number.isFinite(v) && v >= 0) col.VpOverride = v * fDiv();
   } else if (key === 'd') {
     const v = parsePtNumber(rawVal);
     if (Number.isFinite(v) && v >= 5) col.dOverride = v;
@@ -6569,8 +7199,7 @@ function addManualColumn(render = true) {
     rhoXOverride: 0, rhoYOverride: 0,
     phiSwOverride: 0, nRamosOverride: 0,
     hasCapital: false, hCap: state.globalCfg.h + 10, lCap: 45,
-    openingWedges: [], nearbyOpenings: [], deltaUAbert: 0,
-    nCables: undefined, VpOverride: 0
+    openingWedges: [], nearbyOpenings: [], deltaUAbert: 0
   };
   state.columns.push(col);
   state.selectedId = col.id;
@@ -6630,7 +7259,7 @@ function applyLayersModal() {
   else state.cadOptions.cadToCmOverride = Number(preset);
 
   document.getElementById('layersModal').classList.remove('open');
-  reanalyzeCadScene(false);
+  reanalyzeCadScene(false, '', true);
 }
 
 function openCapitalModal(colId) {
@@ -6698,8 +7327,7 @@ function applyDocxImport() {
         phiNegX: 10.0, sNegX: 10, phiNegY: 10.0, sNegY: 10,
         rhoXOverride: 0, rhoYOverride: 0, phiSwOverride: 0, nRamosOverride: 0,
         hasCapital: false, hCap: floor.hLaje + 10, lCap: 45,
-        openingWedges: [], nearbyOpenings: [], deltaUAbert: 0,
-        nCables: undefined, VpOverride: 0
+        openingWedges: [], nearbyOpenings: [], deltaUAbert: 0
       });
       created++;
     }
@@ -6756,7 +7384,7 @@ function printMemorialPdf() {
   const agora = new Date().toLocaleString('pt-BR');
   const g = state.globalCfg;
   const protInfo = g.prestressActive
-    ? ` · Protensão ATIVA (σcp=${fmt((g.sigmaCpX + g.sigmaCpY) / 2, 2)} MPa, γp=${fmt(g.gammaP, 2)}, P∞=${g.pInfCable} kN, α=${g.alphaCableDeg}°)`
+    ? ` · Protensão ATIVA (σcp,x=${fmt(g.sigmaCpX, 2)}, σcp,y=${fmt(g.sigmaCpY, 2)}, σcp=${fmt((g.sigmaCpX + g.sigmaCpY) / 2, 2)} MPa)`
     : '';
   const metaEl = document.getElementById('printMeta');
   if (metaEl) {
@@ -6885,7 +7513,7 @@ function bindEvents() {
     recalculateAll(); renderAll();
   });
 
-  // Controles do tópico Protensão na Laje (ABNT NBR 6118:2023)
+  // Controles do tópico Protensão na Laje (ABNT NBR 6118:2023 — σcp,x e σcp,y)
   document.getElementById('cfgPrestress')?.addEventListener('change', (e) => {
     state.globalCfg.prestressActive = e.target.checked;
     recalculateAll();
@@ -6893,7 +7521,7 @@ function bindEvents() {
     setTimeout(fitCadView, 35);
     showToast(
       e.target.checked
-        ? 'Protensão ativada: +0,10·σcp em τRd1/τRd3 e alívio τPd pelos cabos inclinados.'
+        ? 'Protensão ativada: compressão média σcp = (σcp,x + σcp,y)/2 → +0,10·σcp em τRd1 e τRd3.'
         : 'Protensão desativada (cálculo de laje armada convencional).'
     );
   });
@@ -6904,30 +7532,6 @@ function bindEvents() {
   document.getElementById('cfgSigmaCpY')?.addEventListener('change', (e) => {
     const v = parsePtNumber(e.target.value);
     if (Number.isFinite(v) && v >= 0) { state.globalCfg.sigmaCpY = v; recalculateAll(); renderAll(); }
-  });
-  document.getElementById('cfgGammaP')?.addEventListener('change', (e) => {
-    const v = parsePtNumber(e.target.value);
-    if (Number.isFinite(v) && v > 0) { state.globalCfg.gammaP = v; recalculateAll(); renderAll(); }
-  });
-  document.getElementById('cfgPInfCable')?.addEventListener('change', (e) => {
-    const v = parsePtNumber(e.target.value);
-    if (Number.isFinite(v) && v >= 0) { state.globalCfg.pInfCable = v; recalculateAll(); renderAll(); }
-  });
-  document.getElementById('cfgAlphaCable')?.addEventListener('change', (e) => {
-    const v = parsePtNumber(e.target.value);
-    if (Number.isFinite(v) && v >= 0) { state.globalCfg.alphaCableDeg = Math.min(45, v); recalculateAll(); renderAll(); }
-  });
-  document.getElementById('cfgDefCables')?.addEventListener('change', (e) => {
-    const v = parsePtNumber(e.target.value);
-    if (Number.isFinite(v) && v >= 0) {
-      state.globalCfg.defaultCables = Math.round(v);
-      state.columns.forEach(c => { c.nCables = undefined; c.VpOverride = 0; });
-      recalculateAll(); renderAll();
-    }
-  });
-  document.getElementById('cfgVpCpp')?.addEventListener('change', (e) => {
-    state.globalCfg.applyVpAtCpp = e.target.checked;
-    recalculateAll(); renderAll();
   });
 
   // Filtros de status
@@ -7050,7 +7654,7 @@ function bindEvents() {
           document.getElementById('calibBanner').classList.remove('visible');
           if (Number.isFinite(realCm) && realCm > 0 && dCad > 1e-6) {
             state.cadOptions.cadToCmOverride = realCm / dCad;
-            reanalyzeCadScene(false);
+            reanalyzeCadScene(false, '', true);
           } else {
             drawCadCanvas();
           }
